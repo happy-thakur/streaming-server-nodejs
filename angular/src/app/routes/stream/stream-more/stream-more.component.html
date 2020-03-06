@@ -1,0 +1,140 @@
+<page-header [action]="phActionTpl">
+    <ng-template #phActionTpl>
+        <h2>Settings</h2>
+    </ng-template>
+</page-header>
+<div nz-row [nzGutter]="24">
+    <nz-card>
+        <nz-tabset>
+            <nz-tab nzTitle="General">
+                <div nz-col class="gutter-row" nzSpan="10">
+                    <nz-card *ngIf="streamData" nzType="inner" [nzTitle]="streamData.name">
+                        <div>
+                            <div fxLayout="row" fxLayoutGap="32px">
+                                <div style="width: 100%;">
+                                    <!-- <div mat-card-image plyr [plyrPlaysInline]="true" [plyrCrossOrigin]="true"
+                                            [plyrDriver]="hlsjsDriver1" [plyrOptions]="options" [plyrSources]="sources"
+                                            [plyrPoster]="poster" (plyrInit)="plyr1 = $event"
+                                            (plyrLanguageChange)="languageChanged(hlsjsDriver1, plyr1)"></div> -->
+                                    <div mat-card-image plyr [plyrPlaysInline]="true" [plyrCrossOrigin]="true"
+                                        [plyrDriver]="hlsjsDriver2" [plyrOptions]="options" [plyrSources]="sources"
+                                        [plyrPoster]="poster" (plyrInit)="plyr2 = $event" (plyrPlay)="played()"
+                                        (plyrLanguageChange)="languageChanged(hlsjsDriver2, plyr2)"></div>
+                                </div>
+                            </div>
+                            <br>
+                            <br>
+                            <h2>HLS</h2>
+                            <pre style="overflow: auto; font-size: 18px;"
+                                class="mt-sm ng-star-inserted"><code>{{ hlsIframe }}</code></pre>
+                            <h2>Direct Link</h2>
+                            <pre style="overflow: auto; font-size: 18px;"
+                                class="mt-sm ng-star-inserted"><code>{{ environment.SERVER_URL+'/player?url='+environment.SERVER_URL+'/'+this.streamData.channelName+'/'+this.streamData._id+'/'+'index.m3u8&type=application/x-mpegURL' }}</code></pre>
+                        </div>
+                    </nz-card>
+                </div>
+                <div nz-col class="gutter-row" nzSpan="14">
+                    <nz-card nzType="inner" nzTitle="Publish / Pull Stream" [nzExtra]="extraTemplatePull">
+                        <div nz-row [nzGutter]="12">
+                            <ng-container *ngIf="streamData && view === 'publish'">
+                                <!-- <h2>Publish</h2> -->
+                                <div nz-row *ngIf="streamData && streamData.isStreaming" [nzGutter]="24">
+                                    <p nz-col nzSpan="20"> You are streaming now. </p>
+                                    <button (click)="stopStreaming()" nz-col nzSpan="4" nz-button
+                                        nzType="primary">Stop</button>
+                                </div>
+                                <div style="display: flex; flex-direction: row;">
+                                    <p style="margin-top: 10px;">Stream Url -</p>
+                                    <pre style="overflow: auto; font-size: 18px;"
+                                        class="mt-sm ng-star-inserted"><code>{{ environment.STREAM_URL+'/'+streamData.channelName }}</code></pre>
+                                </div>
+                                <div style="display: flex; flex-direction: row;">
+                                    <p style="margin-top: 10px;">Stream Key -</p>
+                                    <pre style="overflow: auto; font-size: 18px;"
+                                        class="mt-sm ng-star-inserted"><code>{{ streamData.streamKey }}</code></pre>
+                                </div>
+                                <!-- <input nz-input placeholder="Basic usage"
+                                    value="{{environment.STREAM_URL+'/'+streamData.channelName+'/'+streamData.streamKey}}"
+                                    [disabled]="true" /> -->
+                            </ng-container>
+                            <ng-container *ngIf="view !== 'publish'">
+                                <!-- <input nz-input placeholder="Basic usage" [(ngModel)]="value" /> -->
+                                <nz-input-group style="width: 100%;" nzSearch nzSize="large"
+                                    [nzAddOnAfter]="suffixButton">
+                                    <input [(ngModel)]="pullUrl" [disabled]="streamData && streamData.pullStarted"
+                                        type="text" nz-input placeholder="Pull url" />
+                                </nz-input-group>
+                                <ng-template #suffixButton>
+                                    <button nz-button nzType="primary" (click)="togglePull()" nzSize="large" nzSearch>
+                                        {{ (streamData && streamData.pullStarted)? 'Remove' : 'Start' }} </button>
+                                </ng-template>
+                            </ng-container>
+                            <!-- <div nz-col class="gutter-row" nzSpan="16">
+                                <div class="gutter-box" *ngFor="let pull of pullURLs; let i=index"> {{ i + 1 }} -
+                                    {{ pull }} </div>
+                            </div> -->
+                        </div>
+                    </nz-card>
+                    <nz-card nzType="inner" nzTitle="Push Stream" [nzExtra]="extraTemplatePush">
+                        <div nz-row [nzGutter]="24">
+                            <ul nz-list [nzDataSource]="pushURLs" nzBordered nzSize="large" [nzHeader]="null"
+                                [nzFooter]="null" [nzRenderItem]="largeItem">
+                                <ng-template #largeItem let-item>
+                                    <li nz-list-item [nzActions]="[opAction]" [nzContent]="(item && item.url)" nzNoFlex>
+                                    </li>
+                                    <ng-template #opAction><a (click)="deletePushUrl(item)">delete</a></ng-template>
+                                </ng-template>
+                            </ul>
+                            <!-- <div class="gutter-box" *ngFor="let pull of pushURLs; let i=index"> {{ i + 1 }} - {{ pull }}
+                            </div> -->
+                        </div>
+                    </nz-card>
+                    <ng-template #extraTemplatePush>
+                        <a (click)="add('push')">Add</a>
+                    </ng-template>
+                    <ng-template #extraTemplatePull>
+                        <!-- <a (click)="add('pull')">Add</a> -->
+                        <nz-button-group>
+                            <button [disabled]="streamData && streamData.pullStarted"
+                                [nzType]="(view === 'publish') ? 'primary' : ''" (click)="view='publish'"
+                                nz-button>Publish</button>
+                            <button nz-button [disabled]="streamData && streamData.isStreaming"
+                                [nzType]="(view === 'publish') ? '' : 'primary'" (click)="view='pull'">Pull</button>
+                        </nz-button-group>
+                    </ng-template>
+                    <ng-template #extraTemplate>
+                        <a *ngIf="!isRecording" (click)="startRecording()">Start Recording</a>
+                        <a *ngIf="isRecording" (click)="stopRecording()">Stop Recording</a>
+                    </ng-template>
+                    <!-- <ng-template #copyText>
+                            <a (click)="copyInputMessage(rtmpInput)">Copy</a>
+                        </ng-template> -->
+                </div>
+            </nz-tab>
+            <nz-tab nzTitle="Recording">
+                <nz-card nzType="inner" [nzTitle]="recordingHeading" [nzExtra]="extraTemplate">
+                    <div nz-row [nzGutter]="24">
+                        <div nz-col class="gutter-row" nzSpan="24">
+                            <!-- <div class="gutter-box" *ngFor="let recording of recordingURLs; let i=index"> {{ i + 1 }} -
+                                <a [href]="environment.SERVER_URL + recording"> {{ environment.SERVER_URL + recording }}
+                                </a>
+                            </div> -->
+                            <st #st [data]="filteredURLs" [loading]="loading" [columns]="columns">
+                                <ng-template st-row="custom" let-item let-index="index">
+                                    <span> {{ environment.SERVER_URL}}{{ item.url }} </span>
+                                </ng-template>
+                            </st>
+                        </div>
+                        <!-- <div nz-col class="gutter-row" nzSpan="8">
+                                        <div class="gutter-box">col-6</div>
+                                    </div> -->
+                    </div>
+                </nz-card>
+                <ng-template #recordingHeading>
+                    <input style="width: 200px;" (keyup)="filterRecording()" [(ngModel)]="searchText" type="text"
+                        nz-input placeholder="Search url" nzSize="default" />
+                </ng-template>
+            </nz-tab>
+        </nz-tabset>
+    </nz-card>
+</div>

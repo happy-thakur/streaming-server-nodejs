@@ -1013,6 +1013,8 @@ class NodeRtmpSession {
     this.publishStreamId = this.parserPacket.header.stream_id;
     const parts = this.publishStreamPath.split("/");
     const stream = await streamModel.findOne({ streamKey: parts[2], channelName: parts[1] });
+    this.publishArgs.output = (stream && stream._id) || 'default';
+    console.log(this.config);
     if (!(stream && Object.keys(stream).length)) {
       console.log('************** Rejected Stream **********')
       let session = context.sessions.get(this.id);

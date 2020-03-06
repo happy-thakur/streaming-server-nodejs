@@ -1,0 +1,12 @@
+<page-header [action]="phActionTpl">
+  <ng-template #phActionTpl>
+    <button (click)="add()" nz-button nzType="primary">New</button>
+  </ng-template>
+</page-header>
+<nz-card>
+  <st #st [data]="data" [loading]="loading" [columns]="columns">
+    <ng-template st-row="custom" let-item let-index="index">
+      <span> {{ (item && item.recordingInstance)? "Recording running" : "Stopped" }} </span>
+    </ng-template>
+  </st>
+</nz-card>

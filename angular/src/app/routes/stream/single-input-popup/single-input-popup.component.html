@@ -1,0 +1,17 @@
+<div class="modal-header">
+    <div class="modal-title">edit {{ record.id }} information</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<nz-button-group style="margin-bottom: 20px;">
+    <button nz-button [nzType]="(type === 'youtube') ? 'primary' : ''" (click)="type='youtube';">Youtube</button>
+    <button nz-button [nzType]="(type === 'facebook') ? 'primary' : ''" (click)="type='facebook';">Facebook</button>
+    <button nz-button [nzType]="(type === 'custom') ? 'primary' : ''" (click)="type='custom';">Custom</button>
+</nz-button-group>
+<br>
+<sf *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+    <div class="modal-footer">
+        <button nz-button type="button" (click)="close()">Cancel</button>
+        <button nz-button type="submit" nzType="primary" (click)="save(sf.value)" [disabled]="!sf.valid"
+            [nzLoading]="http.loading">Save</button>
+    </div>
+</sf>

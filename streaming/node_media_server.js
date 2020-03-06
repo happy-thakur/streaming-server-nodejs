@@ -20,7 +20,7 @@ class NodeMediaServer {
 
   run() {
     Logger.setLogType(this.config.logType);
-    Logger.log(`Node Media Server v${Package.version}`);
+    Logger.log(`--version v${Package.version}`);
     if (this.config.rtmp) {
       this.nrs = new NodeRtmpServer(this.config);
       this.nrs.run();

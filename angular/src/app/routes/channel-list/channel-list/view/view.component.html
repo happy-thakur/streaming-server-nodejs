@@ -1,0 +1,15 @@
+<div class="modal-header">
+  <div class="modal-title">View {{ record.id }} information</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div sv-container *ngIf="i">
+  <sv label="Name">{{ i.owner }}</sv>
+  <sv label="member card number">32943898021309809423</sv>
+  <sv label="ID card">3321944288191034921</sv>
+  <sv label="contact details">18112345678</sv>
+  <sv label="contact address">Qu Lili 18100000000 Intersection of Gongzhuan Road, Huanggushan Road, Xihu District,
+    Hangzhou, Zhejiang Province</sv>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">Cancel</button>
+</div>

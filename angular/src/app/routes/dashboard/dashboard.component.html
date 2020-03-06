@@ -1,0 +1,59 @@
+<page-header></page-header>
+<!-- {{ serverInfo | json }}  -->
+<div nz-row [nzGutter]="24">
+    <div nz-col nzXs="24" nzSm="24" nzLg="24" class="mb-lg">
+        <nz-card [nzTitle]="'server info'" [nzBordered]="false" class="pie-card">
+            <div nz-row [nzGutter]="4" style="padding:16px 0">
+                <div nz-col [nzSpan]="8">
+                    <div *ngIf="serverInfo && serverInfo.os">
+                        <g2-card [title]="'OS'" [bordered]="true"
+                            [total]="serverInfo.os.platform +' - '+ serverInfo.os.arch"
+                            [footer]="'Release - ' + serverInfo.os.release" [action]="action">
+                            <ng-template #avatar><img style="width:56px; height: 56px" src="./assets/logo-color.svg" />
+                            </ng-template>
+                            <ng-template #action>
+                                <i nz-tooltip nzTooltipTitle="OS info" nz-icon nzType="info-circle"></i>
+                            </ng-template>
+                        </g2-card>
+                    </div>
+                </div>
+                <div nz-col [nzSpan]="8">
+                    <div *ngIf="serverInfo && serverInfo.cpu">
+                        <g2-card [title]="'cpu'" [bordered]="true"
+                            [total]="'Load - ' + serverInfo.cpu.load +' / number - '+ serverInfo.cpu.num"
+                            [footer]="'Speed - ' + serverInfo.cpu.speed" [action]="action">
+                            <ng-template #avatar><img style="width:56px; height: 56px" src="./assets/logo-color.svg" />
+                            </ng-template>
+                            <ng-template #action>
+                                <i nz-tooltip nzTooltipTitle="CPU info" nz-icon nzType="info-circle"></i>
+                            </ng-template>
+                        </g2-card>
+                    </div>
+                </div>
+                <div nz-col [nzSpan]="8">
+                    <div *ngIf="serverInfo && serverInfo.mem && serverInfo.mem.totle">
+                        <g2-pie [percent]="memPercentage" subTitle="memory" [total]="memPercentage+'%'" height="130">
+                        </g2-pie>
+                    </div>
+                </div>
+            </div>
+        </nz-card>
+    </div>
+    <!-- <div nz-col nzXs="24" nzSm="24" nzLg="6" class="mb-lg">
+        <nz-card [nzTitle]="'app.monitor.popular-searches' | translate" [nzBordered]="false">
+        <g2-tag-cloud [data]="tags" [height]="165"></g2-tag-cloud>
+        </nz-card>
+    </div>
+    <div nz-col nzXs="24" nzSm="24" nzLg="6" class="mb-lg">
+        <nz-card [nzTitle]="'app.monitor.resource-surplus' | translate" [nzBordered]="false">
+        <div class="text-center">
+            <g2-water-wave [title]="'app.monitor.fund-surplus' | translate" [percent]="34" [height]="165"></g2-water-wave>
+        </div>
+        </nz-card>
+    </div> -->
+</div>
+<nz-card [nzTitle]="'Clients'" [nzBordered]="false">
+    <div *ngIf="clients && clients.length" class="text-center">
+        <g2-bar height="200" [title]="'Clients'" [data]="clients"></g2-bar>
+    </div>
+</nz-card>

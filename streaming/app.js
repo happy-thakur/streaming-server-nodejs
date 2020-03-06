@@ -252,10 +252,10 @@ const startedStreaming = async (filter) => {
         }
         t.folderName = t.folderName || '';
         const filteredName =  t.folderName.replace(/[^A-Za-z]/g, "_") || 'default';
-        const recordingPath = `${process.env.RECORDING_PATH}/${t.channelName}/${t.streamKey}/${filteredName || 'default'}/${filename}`;
+        const recordingPath = `${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}/${filename}`;
         
-        fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t.streamKey}/${filteredName || 'default'}`, { recursive: true});
-        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, '-c', 'copy', recordingPath]);;
+        fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}`, { recursive: true});
+        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t._id}`, '-c', 'copy', recordingPath]);;
         ffmpeg_exec.on('error', (e) => {
             Logger.error(e);
         });
@@ -273,7 +273,7 @@ const startedStreaming = async (filter) => {
         });
         console.log(recordingPath);
         if (recordingPath) {
-            return await streamKey.findByIdAndUpdate(t._id, { recordingInstance: ffmpeg_exec, isStreaming: true, $addToSet: { recordingUrls: `/recordings/${t.channelName}/${t.streamKey}/${filteredName || 'default'}/${filename}` } });
+            return await streamKey.findByIdAndUpdate(t._id, { recordingInstance: ffmpeg_exec, isStreaming: true, $addToSet: { recordingUrls: `/recordings/${t.channelName}/${t._id}/${filteredName || 'default'}/${filename}` } });
         }
     }
     return await streamKey.findByIdAndUpdate(t._id, { isStreaming: true });

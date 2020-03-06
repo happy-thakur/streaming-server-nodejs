@@ -111,10 +111,10 @@ streamController.startRecord = async (req, res) => {
         t.folderName = t.folderName || '';
         const filename = `${moment().format("YYYY-MM-DD_HH-mm-ss")}.mp4`;
         const filteredName =  t.folderName.replace(/[^A-Za-z]/g, "_") || 'default';
-        const recordingPath = `${process.env.RECORDING_PATH}/${t.channelName}/${t.streamKey}/${filteredName || 'default'}/${filename}`;
+        const recordingPath = `${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}/${filename}`;
         
-        fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t.streamKey}/${filteredName || 'default'}`, { recursive: true});
-        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, '-c', 'copy', recordingPath]);;
+        fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}`, { recursive: true});
+        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t._id}`, '-c', 'copy', recordingPath]);;
         ffmpeg_exec.on('error', (e) => {
             Logger.error(e);
         });
@@ -132,7 +132,7 @@ streamController.startRecord = async (req, res) => {
         });
         console.log(recordingPath);
         if (recordingPath) {
-            await streamKey.findByIdAndUpdate(req.params.streamId, { recordingInstance: ffmpeg_exec, $addToSet: { recordingUrls: `/recordings/${t.channelName}/${t.streamKey}/${filteredName || 'default'}/${filename}` } });
+            await streamKey.findByIdAndUpdate(req.params.streamId, { recordingInstance: ffmpeg_exec, $addToSet: { recordingUrls: `/recordings/${t.channelName}/${t._id}/${filteredName || 'default'}/${filename}` } });
             res.json({ success: true, data: t});
         } else  {
             res.json({ success: false, msg: 'Recording path error.' });   
