@@ -31,3 +31,8 @@ node_modules
 *.ts
 *.mp4
 *.mpd
+
+node_modules
+ffmpeg-static
+recording
+media
