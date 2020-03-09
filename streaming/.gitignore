@@ -34,5 +34,8 @@ node_modules
 
 node_modules
 ffmpeg-static
+ffmpeg-static/bin
+ffmpeg-static/doc
+ffmpeg-static/presents
 recording
 media
