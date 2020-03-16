@@ -12,6 +12,8 @@ router.post('/relay/delete/pull', streamController.removePull);
 
 router.get('/:streamId', streamController.getOneStream);
 router.get('/:streamId/start-record', streamController.startRecord);
+router.post('/:streamId/create-transcoding', streamController.createTranscoding);
+router.post('/:streamId/stop-transcoding', streamController.stopTranscoding);
 router.post('/:streamId/delete-record', streamController.deleteRecord);
 router.get('/:streamId/stop-record', streamController.stopRecord);
 

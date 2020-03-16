@@ -10,6 +10,7 @@ import { NzMessageService } from 'ng-zorro-antd';
 import { STComponent, STColumn } from '@delon/abc';
 import { StreamStreamAddComponent } from '../stream-add/stream-add.component';
 import { StreamShowIFrameComponent } from '../show-iframe/show-iframe.component';
+import { SFSchema, SFCheckboxWidgetSchema } from '@delon/form';
 
 @Component({
   selector: 'app-stream-stream-more',
@@ -26,6 +27,44 @@ export class StreamStreamMoreComponent implements OnInit {
   options: Plyr.Options = {
     captions: { active: true, update: true, language: 'en' },
   };
+  
+  transcodingList = [
+    {
+      frame: "240p30",
+      width: 426,
+      height: 240
+    },
+    {
+      frame: "360p30",
+      width: 640,
+      height: 360
+    },
+    {
+      frame: "480p30",
+      width: 855,
+      height: 480
+    },
+    {
+      frame: "720p30",
+      width: 1280,
+      height: 720
+    },
+    {
+      frame: "720p60",
+      width: 1280,
+      height: 720
+    },
+    {
+      frame: "1080p30",
+      width: 1920,
+      height: 1080
+    },
+    {
+      frame: "1080p60",
+      width: 1920,
+      height: 1080
+    },
+  ]
 
   @ViewChild('st', { static: false }) st: STComponent;
   columns: STColumn[] = [
@@ -67,6 +106,7 @@ export class StreamStreamMoreComponent implements OnInit {
   recordingURLs: any;
   filteredURLs: any = [];
   searchText: any;
+  transIframe: string;
   constructor(
     private http: _HttpClient,
     private modal: ModalHelper,
@@ -113,6 +153,7 @@ export class StreamStreamMoreComponent implements OnInit {
           this.pushURLs = this.streamData.pushUrls || [];
           this.recordingURLs = this.streamData.recordingUrls || [];
           this.recordingURLs = this.recordingURLs.map((ele) => {
+            this.streamData.transcodingConfig = this.streamData.transcodingConfig || this.transcodingList;
             const temp2 = {
               url: ele,
               iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&type=application/mp4" type=""> </iframe>`
@@ -126,6 +167,7 @@ export class StreamStreamMoreComponent implements OnInit {
           if (this.streamData.streamKey) {
             this.sources[0].src = `${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8`
             this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&type=application/x-mpegURL" type=""> </iframe>`
+            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&type=application/x-mpegURL" type=""> </iframe>`
           }
         }, err => {
           console.error(err);
@@ -247,5 +289,25 @@ export class StreamStreamMoreComponent implements OnInit {
         console.log(err);
         this.msg.error(err);
       });
+  }
+
+  startTranscoding() {
+    if (this.streamData && !this.streamData.isTranscoding) {
+      this.http.post(`/api/manage/stream/${this.streamData._id}/create-transcoding`, this.streamData.transcodingConfig)
+      .subscribe(() => {
+        this.getStream();
+      }, err => {
+        console.error(err);
+        this.msg.error(err);
+      });
+    } else {
+      this.http.post(`/api/manage/stream/${this.streamData._id}/stop-transcoding`, this.streamData.transcodingConfig)
+      .subscribe(() => {
+        this.getStream();
+      }, err => {
+        console.error(err);
+        this.msg.error(err);
+      });
+    }
   }
 }

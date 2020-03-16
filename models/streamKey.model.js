@@ -22,6 +22,14 @@ var StreamKeySchema = new Schema({
     required: true,
     default: true
   },
+  isTranscoding: {
+    type: Boolean,
+    required: true,
+    default: false
+  },
+  transcodingConfig: {
+    type: Schema.Types.Mixed
+  },
   isStreaming: {
     type: Boolean,
     required: true,

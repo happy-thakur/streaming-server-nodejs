@@ -2,6 +2,7 @@ const os = require("os");
 var fs = require("fs");
 const dotenv = require('dotenv');
 const rp = require('request-promise');
+const streamController = require('../controllers/stream.controller');
 
 if (fs.existsSync(".env")) {
   dotenv.config({ path: ".env" });
@@ -220,6 +221,12 @@ const startedStreaming = async (filter) => {
     if (!t) {
       console.log(filter);
       return;
+    }
+
+    if (t.isStreaming && t.isTranscoding) {
+      t.transcodingConfig = streamController.restartTranscoding(t.transcodingConfig, 
+        `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, 
+        `${process.env.mediaroot}/${t.channelName}/${t._id}`);
     }
 
     if (t.pushUrls && t.pushUrls.length) {

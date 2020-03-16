@@ -1,2 +1,17 @@
-<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen src="http://94.23.26.113:3011/player?url=http://94.23.26.113:3011/recordings/live5/3ef45316-35b0-435f-a682-56d6ed790b25/default_two/2020-03-05_06-20-43.mp4&type=application/mp4" type=""> </iframe>
 
+<head>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
+    <style>
+        #player > div {
+            height: 100% !important;
+            width: 100% !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="player"></div>
+    <script>
+        var player = new Clappr.Player({ source: "http://localhost:8080/index.m3u8", parentId: "#player" });
+    </script>
+</body>

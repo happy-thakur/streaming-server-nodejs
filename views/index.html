@@ -22,6 +22,8 @@
 
 <head>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
+    <script type="text/javascript"
+        src="https://cdn.jsdelivr.net/gh/clappr/clappr-level-selector-plugin@latest/dist/level-selector.min.js"></script>
     <style>
         #player > div {
             height: 100% !important;
@@ -33,6 +35,10 @@
 <body>
     <div id="player"></div>
     <script>
-        var player = new Clappr.Player({ source: "<%= url %>", parentId: "#player" });
+        var player = new Clappr.Player({ 
+            source: "<%= url %>", 
+            parentId: "#player",
+            plugins: [LevelSelector] 
+        });
     </script>
 </body>
