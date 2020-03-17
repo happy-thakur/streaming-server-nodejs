@@ -135,24 +135,36 @@
             </nz-tab>
             <nz-tab nzTitle="Transcoding">
                 <nz-card nzType="inner" nzTitle="Transcoding" [nzExtra]="extraTranscoding">
+
                     <div nz-row [nzGutter]="24" *ngIf="streamData">
-                        <ul nz-list [nzDataSource]="streamData.transcodingConfig" nzBordered nzSize="large" [nzHeader]="null" [nzFooter]="null" [nzRenderItem]="largeItem">
+                        <!-- <ul nz-list [nzDataSource]="streamData.transcodingConfig" nzBordered nzSize="large" [nzHeader]="null" [nzFooter]="null" [nzRenderItem]="largeItem">
                             <ng-template #largeItem let-item>
-                                <li nz-list-item [nzActions]="[opAction]" [nzContent]="(item && item.frame)" nzNoFlex>
+                                <li nz-list-item [nzActions]="[opAction]" [nzContent]="transTempl" nzNoFlex>
                                 </li>
+                                <ng-template #transTempl>
+                                    <p>
+                                        {{ item.width }}*{{ item.height }}
+                                    </p>
+                                </ng-template>
                                 <ng-template #opAction>
                                     <label nz-checkbox [(ngModel)]="item.isChecked">
-                                        <!-- {{ item | json }} -->
                                     </label>    
                                 </ng-template>
                             </ng-template>
-                        </ul>
+                        </ul> -->
+                        <st #st2 [data]="streamData.transcodingConfig" [loading]="loading" [columns]="columns2">
+                            <!-- <ng-template st-row="custom" let-item let-index="index">
+                                <span> {{ (item && item.recordingInstance)? "Recording running" : "Stopped" }} </span>
+                            </ng-template> -->
+                        </st>
                     </div>
                     <ng-template #extraTranscoding >
-                        <button nz-button [disabled]="!(streamData && (streamData.isStreaming || streamData.pullStarted))"  [nzType]="'primary'" (click)="startTranscoding()"> {{ (streamData && streamData.isTranscoding) ? 'Stop' : 'Start' }}  Transcoding</button>
+                        <button nz-button [disabled]="(streamData && streamData.isTranscoding)"  [nzType]="'primary'" (click)="addTrans()"> Add Transcoding Config</button>
+
+                        <button nz-button [disabled]="!(streamData && streamData.transcodingConfig.length && (streamData.isStreaming || streamData.pullStarted))"  [nzType]="'primary'" (click)="startTranscoding()"> {{ (streamData && streamData.isTranscoding) ? 'Stop' : 'Start' }}  Transcoding</button>
                     </ng-template>
                 </nz-card>
-                <nz-card nzType="inner" nzTitle="Embed code">
+                <nz-card nzType="inner" *ngIf="streamData" nzTitle="Embed code">
                         <h2>HLS</h2>
                         <pre style="overflow: auto; font-size: 18px;"
                             class="mt-sm ng-star-inserted"><code>{{ transIframe }}</code></pre>

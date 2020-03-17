@@ -267,6 +267,9 @@ streamController.stopTranscoding = async (req, res) => {
     try {
         assert(req.params.streamId, 'streamId is required');
         const t = await streamKey.findByIdAndUpdate(req.params.streamId, { isTranscoding: false });
+        const destFolder = `${process.env.mediaroot}/${t.channelName}/${t._id}`;
+        // fs.rmdirSync(`${destFolder}/trans`, { recursive: true });
+        shelljs.exec(`rm -rf ${destFolder}/trans`)
         if (t && t.transcodingConfig) {
             t.transcodingConfig.forEach((ele) => {
                 if (ele && ele.pid) {
@@ -292,6 +295,7 @@ const deleteByPID = (pid) => {
 
 streamController.restartTranscoding = (transcodingData, sourcePath, destFolder) => {
     try {
+        shelljs.exec(`rm -rf ${destFolder}/trans`)
         transcodingData.forEach((ele) => {
             if (ele && ele.pid) {
                 deleteByPID(ele.pid);
@@ -307,13 +311,24 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
     try {
         transcodingData = transcodingData || [];
 
+        transcodingData = transcodingData.sort((a, b) => (a.videoBit - b.videoBit));
+
         let mainManifest = `#EXTM3U
 #EXT-X-VERSION:3`;
+transcodingData.map(ele => {
+           
+    if (ele && ele.isOriginal) {
+        mainManifest = `${mainManifest}
+#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height},TYPE=original
+../index.m3u8`;
+    }
+});
         const allResult = transcodingData.map(ele => {
-            if (!(ele && ele.isChecked)) {
+           
+            if (ele && ele.isOriginal) {
                 return ele;
             }
-            fs.mkdirSync(`${destFolder}/trans/${ele.frame}`, { recursive: true });
+            fs.mkdirSync(`${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}`, { recursive: true });
 
             const args = [
                 '-hide_banner', 
@@ -326,24 +341,20 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
                 '-ar',
                 '48000',
                 '-b:v', 
-                '400k',
-                '-maxrate',
-                '600k',
-                '-bufsize',
-                '800k',
+                `${ele.videoBit || 400}k`,
                 '-b:a',
-                '64k',
+                `${ele.audioBit || 64}k`,
                 '-hls_time',
                 '2',
                 '-hls_list_size',
                 '3',
                 '-hls_flags',
                 'delete_segments',
-                `${destFolder}/trans/${ele.frame}/index.m3u8`];
+                `${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`];
             // ffmpeg -hide_banner -i rtmp://127.0.0.1:1931/live7/92ad5fb7-aa43-4b26-8747-992074c16abb ^
             // -vf scale=w=426:h=240:force_original_aspect_ratio=decrease -c:a aac -ar 48000 ^
             // -b:v 400k -maxrate 600k -bufsize 800k -b:a 64k -hls_time 2 -hls_list_size 3 -hls_flags delete_segments ./media/index.m3u8
-            mainManifest = `${mainManifest}${getDataForMainManifest(ele.frame)}`;
+            mainManifest = `${mainManifest}${getDataForMainManifest(ele)}`;
             const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, args);
             ffmpeg_exec.on('error', (e) => {
                 Logger.error(e);
@@ -369,39 +380,11 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
     }
 };
 
-const getDataForMainManifest = (frame) => {
-    switch (frame) {
-        case "240p30":
-            return `
-#EXT-X-STREAM-INF:BANDWIDTH=400000,RESOLUTION=426x240
-240p30/index.m3u8`;
-        case "360p30":
-            return `
-#EXT-X-STREAM-INF:BANDWIDTH=700000,RESOLUTION=640x360
-360p30/index.m3u8`;
-        case "480p30":
-            return `
-#EXT-X-STREAM-INF:BANDWIDTH=1250000,RESOLUTION=842x480
-480p30/index.m3u8`;
-        case "720p30":
-            return `
-#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720
-720p30/index.m3u8`;
-        case "720p60":
-            return `
-#EXT-X-STREAM-INF:BANDWIDTH=3500000,RESOLUTION=1280x720
-720p60/index.m3u8`;
-        case "1080p30":
-            return `        
-#EXT-X-STREAM-INF:BANDWIDTH=4500000,RESOLUTION=1920x1080
-1080p30/index.m3u8`;
-        case "1080p60":
-            return `        
-#EXT-X-STREAM-INF:BANDWIDTH=5800000,RESOLUTION=1920x1080
-1080p60/index.m3u8`;
-        default:
-            return '';
-    }
+const getDataForMainManifest = (ele) => {
+    return `
+#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height}
+${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`;
+
 }
 
 module.exports = streamController;

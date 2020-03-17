@@ -38,7 +38,24 @@
         var player = new Clappr.Player({ 
             source: "<%= url %>", 
             parentId: "#player",
-            plugins: [LevelSelector] 
+            plugins: [LevelSelector],
+            levelSelectorConfig: {
+            title: 'Quality',
+            labels: {
+                2: 'High', // 500kbps
+                1: 'Med', // 240kbps
+                0: 'Low', // 120kbps
+            },
+            labelCallback: function(playbackLevel, customLabel) {
+                console.log(customLabel);
+                console.log(playbackLevel.level.attrs);
+                if (playbackLevel && playbackLevel.level && playbackLevel.level.attrs && playbackLevel.level.attrs.TYPE === 'original') {
+                    return `original`; // High 720p
+                } else {
+                    return `${customLabel || ''}${playbackLevel.level.height || ''}p`; // High 720p
+                }
+            }
+        }
         });
     </script>
 </body>

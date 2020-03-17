@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { _HttpClient, ModalHelper } from '@delon/theme';
 import { StreamSingleInputPopupComponent } from '../single-input-popup/single-input-popup.component';
 import { PlyrComponent } from 'ngx-plyr';
@@ -11,6 +11,7 @@ import { STComponent, STColumn } from '@delon/abc';
 import { StreamStreamAddComponent } from '../stream-add/stream-add.component';
 import { StreamShowIFrameComponent } from '../show-iframe/show-iframe.component';
 import { SFSchema, SFCheckboxWidgetSchema } from '@delon/form';
+import { StreamTransFormComponent } from '../trans-form/trans-form.component';
 
 @Component({
   selector: 'app-stream-stream-more',
@@ -27,44 +28,32 @@ export class StreamStreamMoreComponent implements OnInit {
   options: Plyr.Options = {
     captions: { active: true, update: true, language: 'en' },
   };
+
+  @ViewChild('st2', { static: false }) st2: STComponent;
+  columns2: STColumn[] = [
+    { title: 'Video bit rate', index: 'videoBit' },
+    { title: 'Width', index: 'width' },
+    { title: 'Height', index: 'height' },
+    { title: 'Audio bit rate', index: 'audioBit' },
+    {
+      title: 'Action',
+      buttons: [
+        {
+          text: 'edit', click: (item: any) => this.addTrans(item), iif: (item) => (!(this.streamData && this.streamData.isTranscoding)) },
+        { text: 'Delete', click: (item: any) => this.deleteTrans(item), iif: (item) => (item && !item.isOriginal && !(this.streamData && this.streamData.isTranscoding)) },
+      ]
+    }
+  ];
   
   transcodingList = [
     {
-      frame: "240p30",
-      width: 426,
-      height: 240
-    },
-    {
-      frame: "360p30",
-      width: 640,
-      height: 360
-    },
-    {
-      frame: "480p30",
-      width: 855,
-      height: 480
-    },
-    {
-      frame: "720p30",
-      width: 1280,
-      height: 720
-    },
-    {
-      frame: "720p60",
-      width: 1280,
-      height: 720
-    },
-    {
-      frame: "1080p30",
       width: 1920,
-      height: 1080
-    },
-    {
-      frame: "1080p60",
-      width: 1920,
-      height: 1080
-    },
-  ]
+      height: 1080,
+      videoBit: 5800,
+      audioBit: 192,
+      isOriginal: true
+    }
+  ];
 
   @ViewChild('st', { static: false }) st: STComponent;
   columns: STColumn[] = [
@@ -107,18 +96,23 @@ export class StreamStreamMoreComponent implements OnInit {
   filteredURLs: any = [];
   searchText: any;
   transIframe: string;
+  intervalIns: any;
   constructor(
     private http: _HttpClient,
     private modal: ModalHelper,
     private route: ActivatedRoute,
     private msg: NzMessageService,
+    private cdr: ChangeDetectorRef,
 
   ) { }
 
   ngOnInit() {
     this.params = this.route.snapshot.params;
-    console.log(this.params);
     this.getStream();
+
+    // this.intervalIns = setInterval(() => {
+    //   this.getStream();
+    // }, 1000);
   }
 
   add(key?: any) {
@@ -137,6 +131,46 @@ export class StreamStreamMoreComponent implements OnInit {
     // this.moveTo('./new');
   }
 
+  getTransIndex(data) {
+    this.streamData.transcodingConfig = this.streamData.transcodingConfig || [];
+    return this.streamData.transcodingConfig.findIndex((ele: any) => (ele && data && ele.videoBit === data.videoBit && ele.audioBit === data.audioBit && ele.width === data.width && ele.height === data.height));
+  }
+
+  addTrans(data?: any) {
+    const key = this.getTransIndex(data);
+    this.loading = true;
+    this.modal
+      .createStatic(StreamTransFormComponent, { record: data })
+      .subscribe((data2) => {
+        this.streamData.transcodingConfig = this.streamData.transcodingConfig || [];
+        if (data2) {
+          delete data2._values;
+          if (key >= 0) {
+            // tslint:disable-next-line:prefer-object-spread
+            this.streamData.transcodingConfig[key].videoBit = data2.videoBit;
+            this.streamData.transcodingConfig[key].width = data2.width;
+            this.streamData.transcodingConfig[key].height = data2.height;
+            this.streamData.transcodingConfig[key].audioBit = data2.audioBit;
+          } else {
+            this.streamData.transcodingConfig.push(data2);
+          }
+          this.updateStreamDate({transcodingConfig: this.streamData.transcodingConfig});
+          this.st2.reload();
+        }
+        // reload data
+        this.loading = false;
+      });
+    // this.moveTo('./new');
+  }
+
+  deleteTrans(data) {
+    const key = this.getTransIndex(data);
+    if (key >= 0) {
+      this.streamData.transcodingConfig.splice(key, 1);
+      this.updateStreamDate({transcodingConfig: this.streamData.transcodingConfig});
+      this.st2.reload();
+    }
+  }
   languageChanged(driver: HlsjsPlyrDriver, plyr: Plyr) {
     setTimeout(() => driver.hls.subtitleTrack = plyr.currentTrack, 50);
   }
@@ -152,8 +186,8 @@ export class StreamStreamMoreComponent implements OnInit {
           this.streamData = (data && data.data) || {};
           this.pushURLs = this.streamData.pushUrls || [];
           this.recordingURLs = this.streamData.recordingUrls || [];
+          this.streamData.transcodingConfig = this.streamData.transcodingConfig || this.transcodingList;
           this.recordingURLs = this.recordingURLs.map((ele) => {
-            this.streamData.transcodingConfig = this.streamData.transcodingConfig || this.transcodingList;
             const temp2 = {
               url: ele,
               iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&type=application/mp4" type=""> </iframe>`
@@ -296,6 +330,7 @@ export class StreamStreamMoreComponent implements OnInit {
       this.http.post(`/api/manage/stream/${this.streamData._id}/create-transcoding`, this.streamData.transcodingConfig)
       .subscribe(() => {
         this.getStream();
+        this.msg.success("Transcoding started");
       }, err => {
         console.error(err);
         this.msg.error(err);
@@ -304,6 +339,7 @@ export class StreamStreamMoreComponent implements OnInit {
       this.http.post(`/api/manage/stream/${this.streamData._id}/stop-transcoding`, this.streamData.transcodingConfig)
       .subscribe(() => {
         this.getStream();
+        this.msg.success("Transcoding Stopped");
       }, err => {
         console.error(err);
         this.msg.error(err);

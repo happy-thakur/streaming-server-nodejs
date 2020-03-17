@@ -8,6 +8,7 @@ import { StreamSingleInputPopupComponent } from './single-input-popup/single-inp
 import { PlyrModule } from 'ngx-plyr';
 import { NzTabsModule, NzToolTipModule } from 'ng-zorro-antd';
 import { StreamShowIFrameComponent } from './show-iframe/show-iframe.component';
+import { StreamTransFormComponent } from './trans-form/trans-form.component';
 
 const COMPONENTS = [
   StreamStreamComponent,
@@ -16,7 +17,8 @@ const COMPONENTS = [
 const COMPONENTS_NOROUNT = [
   StreamStreamAddComponent,
   StreamShowIFrameComponent,
-  StreamSingleInputPopupComponent];
+  StreamSingleInputPopupComponent,
+  StreamTransFormComponent];
 
 @NgModule({
   imports: [
