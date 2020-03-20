@@ -313,44 +313,26 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
 
         transcodingData = transcodingData.sort((a, b) => (a.videoBit - b.videoBit));
 
-        let mainManifest = `#EXTM3U
+        let mainManifest = `#EXTM3U 
 #EXT-X-VERSION:3`;
-transcodingData.map(ele => {
-           
-    if (ele && ele.isOriginal) {
-        mainManifest = `${mainManifest}
-#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height},TYPE=original
-../index.m3u8`;
-    }
-});
+
         const allResult = transcodingData.map(ele => {
            
-            if (ele && ele.isOriginal) {
-                return ele;
-            }
-            fs.mkdirSync(`${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}`, { recursive: true });
+            var args = [];
 
-            const args = [
-                '-hide_banner', 
-                '-i', 
-                sourcePath, 
-                `-vf`, 
-                `scale=w=${ele.width}:h=${ele.height}:force_original_aspect_ratio=decrease`,
-                '-c:a',
-                'aac',
-                '-ar',
-                '48000',
-                '-b:v', 
-                `${ele.videoBit || 400}k`,
-                '-b:a',
-                `${ele.audioBit || 64}k`,
-                '-hls_time',
-                '2',
-                '-hls_list_size',
-                '3',
-                '-hls_flags',
-                'delete_segments',
-                `${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`];
+            if (ele && ele.isOriginal) {
+                fs.mkdirSync(`${destFolder}/trans/original`, { recursive: true });
+
+                args = [ "-i", sourcePath, "-vcodec", "copy", "-acodec", "copy", "-hls_time", "2", "-hls_list_size", "3", "-hls_flags", "delete_segments", `${destFolder}/trans/original/index.m3u8` ];
+            } else {
+                fs.mkdirSync(`${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}`, { recursive: true });
+
+                args = [
+                    '-hide_banner', '-i', sourcePath, `-vf`, `scale=w=${ele.width}:h=${ele.height}:force_original_aspect_ratio=decrease`, '-c:a',
+                    'aac', '-ar', '48000', '-b:v', `${ele.videoBit || 400}k`, '-b:a', `${ele.audioBit || 64}k`, '-hls_time', '2', '-hls_list_size',
+                    '3', '-hls_flags', 'delete_segments', `${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`];
+            }
+
             // ffmpeg -hide_banner -i rtmp://127.0.0.1:1931/live7/92ad5fb7-aa43-4b26-8747-992074c16abb ^
             // -vf scale=w=426:h=240:force_original_aspect_ratio=decrease -c:a aac -ar 48000 ^
             // -b:v 400k -maxrate 600k -bufsize 800k -b:a 64k -hls_time 2 -hls_list_size 3 -hls_flags delete_segments ./media/index.m3u8
@@ -381,10 +363,15 @@ transcodingData.map(ele => {
 };
 
 const getDataForMainManifest = (ele) => {
+    if (ele && ele.isOriginal) {
+        return `
+#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height},TYPE=original
+original/index.m3u8`;
+    } else {
     return `
 #EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height}
 ${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`;
-
+    }
 }
 
 module.exports = streamController;

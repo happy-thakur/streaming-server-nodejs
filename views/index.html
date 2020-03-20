@@ -51,8 +51,10 @@
                 console.log(playbackLevel.level.attrs);
                 if (playbackLevel && playbackLevel.level && playbackLevel.level.attrs && playbackLevel.level.attrs.TYPE === 'original') {
                     return `original`; // High 720p
+                } else if (playbackLevel && playbackLevel.level && playbackLevel.level.attrs) {
+                    return `${playbackLevel.level.attrs.BANDWIDTH}kbps`; // High 720p
                 } else {
-                    return `${customLabel || ''}${playbackLevel.level.height || ''}p`; // High 720p
+                    return 'Unknown';
                 }
             }
         }
