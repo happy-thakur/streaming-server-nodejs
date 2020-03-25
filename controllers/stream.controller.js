@@ -153,17 +153,18 @@ streamController.startRecord = async (req, res) => {
         const recordingPath = `${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}/${filename}`;
         
         fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}`, { recursive: true});
-        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t._id}`, '-c', 'copy', recordingPath]);;
+        const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, '-c', 'copy', recordingPath]);;
+        console.log(ffmpeg_exec);
         ffmpeg_exec.on('error', (e) => {
             Logger.error(e);
         });
 
         ffmpeg_exec.stdout.on('data', (data) => {
-            Logger.log(`FF output:${data}`);
+            // Logger.log(`FF output:${data}`);
         });
 
         ffmpeg_exec.stderr.on('data', (data) => {
-            Logger.log(`FF output:${data}`);
+            // Logger.log(`FF output:${data}`);
         });
 
         ffmpeg_exec.on('close', (code) => {
