@@ -69,7 +69,17 @@ var StreamKeySchema = new Schema({
   },
   lastUsed: {
     type: String
-  }
+  },
+  marqueText: {
+    type: String
+  },
+  thumbnail: {
+    type: String
+  },
+  logo: {
+    type: String
+  },
+
 }, { timestamps: true });
 
 module.exports = mongoose.model('streamKey', StreamKeySchema);

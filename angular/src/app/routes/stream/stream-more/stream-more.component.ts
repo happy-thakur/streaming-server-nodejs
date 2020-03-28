@@ -1,16 +1,13 @@
 import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { _HttpClient, ModalHelper } from '@delon/theme';
 import { StreamSingleInputPopupComponent } from '../single-input-popup/single-input-popup.component';
-import { PlyrComponent } from 'ngx-plyr';
 import Plyr from 'plyr';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '@env/environment';
 import { HlsjsPlyrDriver } from '../../../../app/hlsjs-plyr-driver/hlsjs-plyr-driver';
-import { NzMessageService } from 'ng-zorro-antd';
+import { NzMessageService, UploadFile } from 'ng-zorro-antd';
 import { STComponent, STColumn } from '@delon/abc';
-import { StreamStreamAddComponent } from '../stream-add/stream-add.component';
 import { StreamShowIFrameComponent } from '../show-iframe/show-iframe.component';
-import { SFSchema, SFCheckboxWidgetSchema } from '@delon/form';
 import { StreamTransFormComponent } from '../trans-form/trans-form.component';
 
 @Component({
@@ -22,13 +19,21 @@ export class StreamStreamMoreComponent implements OnInit {
   params: any = {};
   environment: any = environment;
   plyr1: Plyr;
+  streamUrl = '';
+  transcodedUrl = '';
+  nowTime = Date.now();
   plyr2: Plyr;
+  marqueText = '';
   hlsIframe;
   pullUrl;
   options: Plyr.Options = {
     captions: { active: true, update: true, language: 'en' },
   };
 
+  uploading = false;
+  fileList: UploadFile[] = [];
+
+  
   @ViewChild('st2', { static: false }) st2: STComponent;
   columns2: STColumn[] = [
     { title: 'Video bit rate', index: 'videoBit' },
@@ -154,7 +159,7 @@ export class StreamStreamMoreComponent implements OnInit {
           } else {
             this.streamData.transcodingConfig.push(data2);
           }
-          this.updateStreamDate({transcodingConfig: this.streamData.transcodingConfig});
+          this.updateStreamData({transcodingConfig: this.streamData.transcodingConfig});
           this.st2.reload();
         }
         // reload data
@@ -167,7 +172,7 @@ export class StreamStreamMoreComponent implements OnInit {
     const key = this.getTransIndex(data);
     if (key >= 0) {
       this.streamData.transcodingConfig.splice(key, 1);
-      this.updateStreamDate({transcodingConfig: this.streamData.transcodingConfig});
+      this.updateStreamData({transcodingConfig: this.streamData.transcodingConfig});
       this.st2.reload();
     }
   }
@@ -187,10 +192,11 @@ export class StreamStreamMoreComponent implements OnInit {
           this.pushURLs = this.streamData.pushUrls || [];
           this.recordingURLs = this.streamData.recordingUrls || [];
           this.streamData.transcodingConfig = this.streamData.transcodingConfig || this.transcodingList;
+          this.marqueText = this.streamData.marqueText || '';
           this.recordingURLs = this.recordingURLs.map((ele) => {
             const temp2 = {
               url: ele,
-              iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&type=application/mp4" type=""> </iframe>`
+              iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
             };
             return temp2;
           });
@@ -199,9 +205,12 @@ export class StreamStreamMoreComponent implements OnInit {
           this.pullUrl = (this.streamData.pullUrl && this.streamData.pullUrl.url) || '';
           this.isRecording = (this.streamData.recordingInstance) ? true : false;
           if (this.streamData.streamKey) {
-            this.sources[0].src = `${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8`
-            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&type=application/x-mpegURL" type=""> </iframe>`
-            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&type=application/x-mpegURL" type=""> </iframe>`
+            // this.sources[0].src = `${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8`
+            this.sources[0].src = 'http://94.23.26.113:3011/live4/5e7ae8e2899a8826169dc7a4/trans/index.m3u8';
+            this.streamUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}`;
+            this.transcodedUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}`;
+            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
+            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
           }
         }, err => {
           console.error(err);
@@ -294,10 +303,10 @@ export class StreamStreamMoreComponent implements OnInit {
   }
 
   stopStreaming() {
-    this.updateStreamDate({ isStreaming: false });
+    this.updateStreamData({ isStreaming: false });
   }
 
-  updateStreamDate(updatedData: any) {
+  updateStreamData(updatedData: any) {
     this.http.put(`/api/manage/stream/${this.streamData.channelId}/update/${this.streamData._id}`, updatedData)
       .subscribe((data) => {
         this.getStream();
@@ -345,5 +354,41 @@ export class StreamStreamMoreComponent implements OnInit {
         this.msg.error(err);
       });
     }
+  }
+
+  beforeUpload = (file: UploadFile): boolean => {
+    this.fileList = this.fileList.concat(file);
+    return false;
+  };
+
+  updateMarqueText() {
+    this.updateStreamData({ marqueText: this.marqueText })
+  }
+
+  handleUpload(): void {
+    // /:streamId/upload-img
+    const formData = new FormData();
+    // tslint:disable-next-line:no-any
+    this.fileList.forEach((file: any) => {
+      formData.append('files[]', file);
+    });
+    this.uploading = true;
+    this.nowTime = Date.now();
+    
+    this.http.put(`/api/manage/stream/${this.streamData._id}/upload-img`, formData)
+      .subscribe((data) => {
+          if (data && data.success) {
+            this.uploading = false;
+            this.fileList = [];
+            this.msg.success('upload successfully.');
+          } else {
+            this.msg.error('upload failed.');
+          }
+        },
+        () => {
+          this.uploading = false;
+          this.msg.error('upload failed.');
+        }
+      );
   }
 }

@@ -1034,13 +1034,13 @@ class NodeRtmpSession {
       }
     }
 
-    if (context.publishers.has(this.publishStreamPath)) {
-      Logger.log(`[rtmp publish] Already has a stream. id=${this.id} streamPath=${this.publishStreamPath} streamId=${this.publishStreamId}`);
-      this.sendStatusMessage(this.publishStreamId, "error", "NetStream.Publish.BadName", "Stream already publishing");
-    } else if (this.isPublishing) {
-      Logger.log(`[rtmp publish] NetConnection is publishing. id=${this.id} streamPath=${this.publishStreamPath} streamId=${this.publishStreamId}`);
-      this.sendStatusMessage(this.publishStreamId, "error", "NetStream.Publish.BadConnection", "Connection already publishing");
-    } else {
+    // if (context.publishers.has(this.publishStreamPath)) {
+    //   Logger.log(`[rtmp publish] Already has a stream. id=${this.id} streamPath=${this.publishStreamPath} streamId=${this.publishStreamId}`);
+    //   this.sendStatusMessage(this.publishStreamId, "error", "NetStream.Publish.BadName", "Stream already publishing");
+    // } else if (this.isPublishing) {
+    //   Logger.log(`[rtmp publish] NetConnection is publishing. id=${this.id} streamPath=${this.publishStreamPath} streamId=${this.publishStreamId}`);
+    //   this.sendStatusMessage(this.publishStreamId, "error", "NetStream.Publish.BadConnection", "Connection already publishing");
+    // } else {
       // this.onDeleteStream({streamId: this.publishStreamId});
       Logger.log(`[rtmp publish] New stream. id=${this.id} streamPath=${this.publishStreamPath} streamId=${this.publishStreamId}`);
       // context.publishers.delete(this.publishStreamPath);
@@ -1056,7 +1056,7 @@ class NodeRtmpSession {
         }
       }
       context.nodeEvent.emit("postPublish", this.id, this.publishStreamPath, this.publishArgs);
-    }
+    // }
   }
 
   onPlay(invokeMessage) {

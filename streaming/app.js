@@ -85,7 +85,7 @@ const config = {
         rtmp:true,
         rtmpApp:'live',
         hls: true,
-        hlsFlags: '[hls_time=2:hls_list_size=3:hls_flags=delete_segments]'
+        hlsFlags: '[hls_time=4:hls_list_size=10:hls_flags=delete_segments]'
       }
     ]
   },
@@ -136,7 +136,7 @@ appNames.forEach((ele) => {
     rtmp:true,
     rtmpApp: ele,
     hls: true,
-    hlsFlags: '[hls_time=2:hls_list_size=3:hls_flags=delete_segments]'
+    hlsFlags: '[hls_time=4:hls_list_size=10:hls_flags=delete_segments]'
   });
 })
 

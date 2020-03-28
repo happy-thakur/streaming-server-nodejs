@@ -29,7 +29,7 @@
                                 class="mt-sm ng-star-inserted"><code>{{ hlsIframe }}</code></pre>
                             <h2>Direct Link</h2>
                             <pre style="overflow: auto; font-size: 18px;"
-                                class="mt-sm ng-star-inserted"><code>{{ environment.SERVER_URL+'/player?url='+environment.SERVER_URL+'/'+this.streamData.channelName+'/'+this.streamData._id+'/'+'index.m3u8&type=application/x-mpegURL' }}</code></pre>
+                                class="mt-sm ng-star-inserted"><code>{{ streamUrl }}</code></pre>
                         </div>
                     </nz-card>
                 </div>
@@ -170,8 +170,43 @@
                             class="mt-sm ng-star-inserted"><code>{{ transIframe }}</code></pre>
                         <h2>Direct Link</h2>
                         <pre style="overflow: auto; font-size: 18px;"
-                            class="mt-sm ng-star-inserted"><code>{{ environment.SERVER_URL+'/player?url='+environment.SERVER_URL+'/'+this.streamData.channelName+'/'+this.streamData._id+'/trans/'+'index.m3u8&type=application/x-mpegURL' }}</code></pre>
+                            class="mt-sm ng-star-inserted"><code>{{ transcodedUrl }}</code></pre>
                 </nz-card>
+            </nz-tab>
+            <nz-tab nzTitle="Thumbnail">
+                <h2>Upload Thumbnail</h2>
+                <div nz-row [nzGutter]="24">
+                    <div nz-col class="gutter-row" nzSpan="12">
+                        <nz-upload [(nzFileList)]="fileList" [nzBeforeUpload]="beforeUpload">
+                            <button nz-button><i nz-icon nzType="upload"></i><span>Select File</span></button>
+                        </nz-upload>
+                        <button
+                            nz-button
+                            [nzType]="'primary'"
+                            [nzLoading]="uploading"
+                            (click)="handleUpload()"
+                            [disabled]="fileList.length == 0"
+                            style="margin-top: 16px"
+                        > {{ uploading ? 'Uploading' : 'Start Upload' }} </button>
+                        
+                    </div>
+                    <div style="display: flex; justify-content: center;" nz-col class="gutter-row" nzSpan="12">
+                        <div *ngIf="streamData && streamData.thumbnail && !uploading">
+                            <img style="width: 500px;;" [src]="environment.SERVER_URL+streamData.thumbnail+'?'+nowTime" alt="">
+                        </div>
+                    </div>
+                </div>
+            </nz-tab>
+            <nz-tab nzTitle="Marque">
+                <h2>Add marque text</h2>
+                <textarea rows="4" nz-input [(ngModel)]="marqueText"></textarea>
+                <button
+                    style="margin-top: 16px"
+                    (click)="updateMarqueText()"
+                    [nzType]="'primary'"
+                    nz-button
+                >
+                Update Mrque text</button>
             </nz-tab>
         </nz-tabset>
     </nz-card>

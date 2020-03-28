@@ -1,51 +1,38 @@
-<!-- <head>
-    <link href="https://vjs.zencdn.net/7.6.6/video-js.css" rel="stylesheet" />
-    <script src="https://vjs.zencdn.net/ie8/1.1.2/videojs-ie8.min.js"></script>
-</head>
-<style>
-    .video-js {
-        width: 100%;
-        height: 100%;
-    }
-</style>
-
-<body>
-    <video id="my-video" class="video-js" controls preload="auto" width="640" height="264" poster="header.jpg"
-        data-setup="{}">
-        <source src="<%= url %>" type="<%= type %>" />
-        <p class="vjs-no-js"> To view this video please enable JavaScript, and consider upgrading to a web browser that
-            <a href="https://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>
-        </p>
-    </video>
-    <script src="https://vjs.zencdn.net/7.6.6/video.js"></script>
-</body> -->
-
 <head>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
     <script type="text/javascript"
         src="https://cdn.jsdelivr.net/gh/clappr/clappr-level-selector-plugin@latest/dist/level-selector.min.js"></script>
     <style>
         #player > div {
-            height: 100% !important;
+            height: 100%;
             width: 100% !important;
+        }
+        .marqu-text {
+          background: white;
+          color: black;
+          position: absolute;
+          bottom: 0px;
+          height: 50px;
+          font-size: 36px;
+          width: 100%;
         }
     </style>
 </head>
 
-<body>
+<body style="margin: 0px;">
     <div id="player"></div>
+    <marquee class="marqu-text" width="60%" direction="left" height="100px">
+    </marquee>
     <script>
         var player = new Clappr.Player({ 
             source: "<%= url %>", 
             parentId: "#player",
             plugins: [LevelSelector],
+            watermark: "<%= serverUrl %>/images/main/logo.jpg", position: 'top-right',
+            preload: 'metadata',
+            poster: '<%= serverUrl %>/images/stream/<%= streamId %>/thumbnail.png',
             levelSelectorConfig: {
             title: 'Quality',
-            labels: {
-                2: 'High', // 500kbps
-                1: 'Med', // 240kbps
-                0: 'Low', // 120kbps
-            },
             labelCallback: function(playbackLevel, customLabel) {
                 console.log(customLabel);
                 console.log(playbackLevel.level.attrs);
@@ -59,5 +46,32 @@
             }
         }
         });
+
+        $(".marqu-text").css({
+            "display": "none"
+        });
+        $("#player>div").css({
+            "height": "100%"
+        });
+
+        function getBasicInfo() {
+            $.get("<%= getURL %>", function( data ) {
+           
+            if (data && data.success && data.data && data.data.marqueText) {
+                $( ".marqu-text" ).html(data.data.marqueText || '');
+                $(".marqu-text").css({
+                    "display": "block"
+                });
+                $("#player>div").css({
+                    "height": "calc(100vh - 50px)"
+                });
+            }
+        });
+        }
+        console.log();
+        getBasicInfo();
+        setInterval(() => {
+            getBasicInfo();
+        }, ("<%= timeInterval || 300 %>")*1000 )
     </script>
 </body>

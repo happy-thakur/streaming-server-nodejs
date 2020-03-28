@@ -53,6 +53,16 @@ streamController.getOneStream = async (req, res) => {
     }
 }
 
+streamController.getBasicInfo = async (req, res) => {
+    try {
+        assert(req.params.streamId, 'streamId is required');
+        const t = await streamKey.findById(req.params.streamId, { marqueText: 1 });
+        res.json({ success: true, data: t});
+    } catch (error) {
+        res.json({ success: false, msg: error });
+    }
+}
+
 streamController.removePush = async (req, res) => {
     try {
         const t = await streamKey.findOne({
@@ -264,6 +274,13 @@ streamController.createTranscoding = async (req, res) => {
     }
 }
 
+streamController.uploadImg = async (req, res) => {
+    if (req.files && req.files[0]) {
+        res.json({ success: true, data: await streamKey.findByIdAndUpdate(req.params.streamId, { thumbnail: `/images/stream/${req.params.streamId}/${req.files[0].filename}` }, { new: true } )});
+    }
+    // res.json({ success: true, data: {}});
+};
+
 streamController.stopTranscoding = async (req, res) => {
     try {
         assert(req.params.streamId, 'streamId is required');
@@ -324,14 +341,14 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
             if (ele && ele.isOriginal) {
                 fs.mkdirSync(`${destFolder}/trans/original`, { recursive: true });
 
-                args = [ "-i", sourcePath, "-vcodec", "copy", "-acodec", "copy", "-hls_time", "2", "-hls_list_size", "3", "-hls_flags", "delete_segments", `${destFolder}/trans/original/index.m3u8` ];
+                args = [ "-i", sourcePath, "-vcodec", "copy", "-acodec", "copy", "-hls_time", "4", "-hls_list_size", "10", "-hls_flags", "delete_segments", `${destFolder}/trans/original/index.m3u8` ];
             } else {
                 fs.mkdirSync(`${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}`, { recursive: true });
 
                 args = [
                     '-hide_banner', '-i', sourcePath, `-vf`, `scale=w=${ele.width}:h=${ele.height}:force_original_aspect_ratio=decrease`, '-c:a',
-                    'aac', '-ar', '48000', '-b:v', `${ele.videoBit || 400}k`, '-b:a', `${ele.audioBit || 64}k`, '-hls_time', '2', '-hls_list_size',
-                    '3', '-hls_flags', 'delete_segments', `${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`];
+                    'aac', '-ar', '48000', '-b:v', `${ele.videoBit || 400}k`, '-b:a', `${ele.audioBit || 64}k`, '-hls_time', '4', '-hls_list_size',
+                    '10', '-hls_flags', 'delete_segments', `${destFolder}/trans/${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`];
             }
 
             // ffmpeg -hide_banner -i rtmp://127.0.0.1:1931/live7/92ad5fb7-aa43-4b26-8747-992074c16abb ^

@@ -59,9 +59,7 @@ class NodeHttpServer {
     app.use(cors());
     app.use(cookieParser());
     app.use(passport.initialize());
-
-
-
+    
     app.all('*', (req, res, next) => {
       res.header("Access-Control-Allow-Origin", this.config.http.allow_origin);
       res.header("Access-Control-Allow-Headers", "Content-Type,Content-Length, Authorization, Accept,X-Requested-With");
@@ -90,7 +88,6 @@ class NodeHttpServer {
     app.use('/api/streams', streamsRoute(context));
     app.use('/api/server', serverRoute(context));
     app.use('/api/relay', relayRoute(context));
-
 
     app.use(Express.static(path.join(__dirname + '/public')));
     app.use(Express.static(this.mediaroot));

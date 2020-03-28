@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const streamController = require('../controllers/stream.controller');
+const fileUploadHelper = require('../helpers/fileUpload.helper');
 
 router.get('/', (req, res) => {
   console.log("manage Stream api working");
@@ -12,6 +13,7 @@ router.post('/relay/delete/pull', streamController.removePull);
 
 router.get('/:streamId', streamController.getOneStream);
 router.get('/:streamId/start-record', streamController.startRecord);
+router.put('/:streamId/upload-img', fileUploadHelper.streamFileUploadMiddlware, streamController.uploadImg);
 router.post('/:streamId/create-transcoding', streamController.createTranscoding);
 router.post('/:streamId/stop-transcoding', streamController.stopTranscoding);
 router.post('/:streamId/delete-record', streamController.deleteRecord);

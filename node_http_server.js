@@ -33,6 +33,7 @@ var manageRoute = require('./routes/manage.route');
 var channelRoute = require('./routes/channel.route');
 var streamRoute = require('./routes/stream.route');
 
+const streamController = require('./controllers/stream.controller');
 
 const streamsRoute = require('./streaming/api/routes/streams');
 const serverRoute = require('./streaming/api/routes/server');
@@ -91,6 +92,11 @@ class NodeHttpServer {
       req.nmsConnectionType = 'http';
       this.onConnect(req, res);
     });
+
+    console.log("Hey we are here ****");
+    app.use('/images', Express.static(path.join(__dirname, `/images`)));
+
+
     
     let adminEntry = path.join(__dirname + '/public/admin/index.html');
     if (Fs.existsSync(adminEntry)) {
@@ -107,17 +113,15 @@ class NodeHttpServer {
 
     app.get('/player', (req, res) => {
       if (req.query.url) {
-        if (req.query.type === 'video/flv') {
-          res.render('flv.html', { url: req.query.url, type: req.query.type });
-        } else {
-          res.render('index.html', { url: req.query.url, type: req.query.type });
-        }
+        res.render('index.html', { url: req.query.url, getURL: req.query.getURL, timeInterval: req.query.timeInterval, serverUrl: process.env.server_url, streamId: req.query.streamId });
       } else {
         res.render('index');
       }
     });
 
     app.use('/api/auth', authRoute);
+    app.use('/api/open/stream/:streamId/get-basic-info', streamController.getBasicInfo);
+
     app.use('/api/manage', passport.authenticate('jwt', { session: false}), manageRoute);
     app.use('/api/manage/channel', passport.authenticate('jwt', { session: false}), channelRoute);
     app.use('/api/manage/stream', passport.authenticate('jwt', { session: false}), streamRoute);
