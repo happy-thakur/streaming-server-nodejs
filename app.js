@@ -1,6 +1,5 @@
 var express = require('express');
 var path = require('path');
-var favicon = require('serve-favicon');
 var logger = require('morgan');
 var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
@@ -8,7 +7,6 @@ var morgan = require('morgan');
 var mongoose = require('mongoose');
 var passport = require('passport');
 var cors = require('cors');
-var config = require('./config/database');
 
 mongoose.connect(process.env.DB_URL, { useCreateIndex: true, useNewUrlParser: true, useUnifiedTopology: true });
 

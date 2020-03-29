@@ -56,7 +56,7 @@ streamController.getOneStream = async (req, res) => {
 streamController.getBasicInfo = async (req, res) => {
     try {
         assert(req.params.streamId, 'streamId is required');
-        const t = await streamKey.findById(req.params.streamId, { marqueText: 1 });
+        const t = await streamKey.findById(req.params.streamId, { marqueText: 1, background: 1, color: 1 });
         res.json({ success: true, data: t});
     } catch (error) {
         res.json({ success: false, msg: error });
@@ -275,8 +275,10 @@ streamController.createTranscoding = async (req, res) => {
 }
 
 streamController.uploadImg = async (req, res) => {
-    if (req.files && req.files[0]) {
-        res.json({ success: true, data: await streamKey.findByIdAndUpdate(req.params.streamId, { thumbnail: `/images/stream/${req.params.streamId}/${req.files[0].filename}` }, { new: true } )});
+    if (req.files && req.files[0] && req.params.type) {
+        const temp = {};
+        temp[req.params.type] = `/images/stream/${req.params.streamId}/${req.files[0].filename}`;
+        res.json({ success: true, data: await streamKey.findByIdAndUpdate(req.params.streamId, temp, { new: true } )});
     }
     // res.json({ success: true, data: {}});
 };
@@ -383,11 +385,11 @@ const startTranscoading = (transcodingData, sourcePath, destFolder) => {
 const getDataForMainManifest = (ele) => {
     if (ele && ele.isOriginal) {
         return `
-#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height},TYPE=original
+#EXT-X-STREAM-INF:BANDWIDTH=${(ele.videoBit*700)},RESOLUTION=${ele.width}x${ele.height},TYPE=original
 original/index.m3u8`;
     } else {
     return `
-#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit},RESOLUTION=${ele.width}x${ele.height}
+#EXT-X-STREAM-INF:BANDWIDTH=${ele.videoBit*700},RESOLUTION=${ele.width}x${ele.height}
 ${ele.videoBit}_${ele.width}_${ele.height}_${ele.audioBit}/index.m3u8`;
     }
 }

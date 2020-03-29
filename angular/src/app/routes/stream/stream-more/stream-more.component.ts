@@ -147,6 +147,7 @@ export class StreamStreamMoreComponent implements OnInit {
     this.modal
       .createStatic(StreamTransFormComponent, { record: data })
       .subscribe((data2) => {
+        this.loading = false;
         this.streamData.transcodingConfig = this.streamData.transcodingConfig || [];
         if (data2) {
           delete data2._values;
@@ -196,7 +197,7 @@ export class StreamStreamMoreComponent implements OnInit {
           this.recordingURLs = this.recordingURLs.map((ele) => {
             const temp2 = {
               url: ele,
-              iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
+              iframe: `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}${ele}&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}" type=""> </iframe>`
             };
             return temp2;
           });
@@ -205,12 +206,12 @@ export class StreamStreamMoreComponent implements OnInit {
           this.pullUrl = (this.streamData.pullUrl && this.streamData.pullUrl.url) || '';
           this.isRecording = (this.streamData.recordingInstance) ? true : false;
           if (this.streamData.streamKey) {
-            // this.sources[0].src = `${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8`
-            this.sources[0].src = 'http://94.23.26.113:3011/live4/5e7ae8e2899a8826169dc7a4/trans/index.m3u8';
-            this.streamUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}`;
-            this.transcodedUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}`;
-            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
-            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=5&streamId=${this.streamData._id}" type=""> </iframe>`
+            this.sources[0].src = `${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8`
+            // this.sources[0].src = 'http://94.23.26.113:3011/live4/5e7ae8e2899a8826169dc7a4/trans/index.m3u8';
+            this.streamUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}`;
+            this.transcodedUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}`;
+            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}" type=""> </iframe>`
+            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}" type=""> </iframe>`
           }
         }, err => {
           console.error(err);
@@ -362,10 +363,10 @@ export class StreamStreamMoreComponent implements OnInit {
   };
 
   updateMarqueText() {
-    this.updateStreamData({ marqueText: this.marqueText })
+    this.updateStreamData({ marqueText: this.marqueText, background: this.streamData.background, color: this.streamData.color });
   }
 
-  handleUpload(): void {
+  handleUpload(type: string): void {
     // /:streamId/upload-img
     const formData = new FormData();
     // tslint:disable-next-line:no-any
@@ -375,7 +376,7 @@ export class StreamStreamMoreComponent implements OnInit {
     this.uploading = true;
     this.nowTime = Date.now();
     
-    this.http.put(`/api/manage/stream/${this.streamData._id}/upload-img`, formData)
+    this.http.put(`/api/manage/stream/${this.streamData._id}/upload-img/${type}`, formData)
       .subscribe((data) => {
           if (data && data.success) {
             this.uploading = false;
@@ -390,5 +391,9 @@ export class StreamStreamMoreComponent implements OnInit {
           this.msg.error('upload failed.');
         }
       );
+  }
+
+  selectChanges($event) {
+    this.updateStreamData({logoAlign: $event});
   }
 }

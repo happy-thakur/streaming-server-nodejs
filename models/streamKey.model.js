@@ -73,6 +73,18 @@ var StreamKeySchema = new Schema({
   marqueText: {
     type: String
   },
+  background: {
+    type: String
+  },
+  logo: {
+    type: String
+  },
+  logoAlign: {
+    type: String
+  },
+  color: {
+    type: String
+  },
   thumbnail: {
     type: String
   },

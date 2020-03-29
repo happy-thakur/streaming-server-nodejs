@@ -11,7 +11,7 @@ var streamStorage = multer.diskStorage({
       cb(null, tempPath)
     },
     filename: function (req, file, cb) {
-      cb(null, 'thumbnail.png')
+      cb(null, `${req.params.type}.png`)
     }
 });
 

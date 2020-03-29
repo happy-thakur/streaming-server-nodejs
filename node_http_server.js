@@ -38,7 +38,7 @@ const streamController = require('./controllers/stream.controller');
 const streamsRoute = require('./streaming/api/routes/streams');
 const serverRoute = require('./streaming/api/routes/server');
 const relayRoute = require('./streaming/api/routes/relay');
-const relayController = require('./streaming/api/controllers/relay');
+const streamModel = require('./models/streamKey.model');
 
 const channelController = require('./controllers/channel.controller');
 const authController = require('./controllers/user.controller');
@@ -111,9 +111,13 @@ class NodeHttpServer {
     //   app.use(['/api/*', '/static/*', '/admin/*']);
     // }
 
-    app.get('/player', (req, res) => {
+    app.get('/player', async (req, res) => {
       if (req.query.url) {
-        res.render('index.html', { url: req.query.url, getURL: req.query.getURL, timeInterval: req.query.timeInterval, serverUrl: process.env.server_url, streamId: req.query.streamId });
+        let streamData;
+        if (req.query.streamId) {
+          streamData = await streamModel.findById(req.query.streamId);
+        }
+        res.render('index.html', { streamData: streamData,url: req.query.url, getURL: req.query.getURL, timeInterval: req.query.timeInterval, serverUrl: process.env.server_url, streamId: req.query.streamId });
       } else {
         res.render('index');
       }
