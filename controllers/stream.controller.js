@@ -164,7 +164,6 @@ streamController.startRecord = async (req, res) => {
         
         fs.mkdirSync(`${process.env.RECORDING_PATH}/${t.channelName}/${t._id}/${filteredName || 'default'}`, { recursive: true});
         const ffmpeg_exec = spawn(process.env.FFMPEG_PATH, ['-i', `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, '-c', 'copy', recordingPath]);;
-        console.log(ffmpeg_exec);
         ffmpeg_exec.on('error', (e) => {
             Logger.error(e);
         });

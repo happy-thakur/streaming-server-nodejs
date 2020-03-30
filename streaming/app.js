@@ -39,7 +39,7 @@ for (let i=0; i<process.env.TOTAL_NO_OF_LIVES; i++) {
 }
 
 const config = {
-  logType: 3,
+  logType: 0,
   rtmp: {
     port: process.env.RTMP_PORT,
     chunk_size: 60000,
@@ -165,7 +165,9 @@ nms.on('postPublish', async (id, StreamPath, args) => {
   try {
     console.log('[NodeEvent on postPublish]', `id=${id} StreamPath=${StreamPath} args=${JSON.stringify(args)}`);
     const parts = StreamPath.split("/");
-    const stream = await startedStreaming({ streamKey: parts[2], channelName: parts[1] });
+    setTimeout(async() => {
+      const stream = await startedStreaming({ streamKey: parts[2], channelName: parts[1] });
+    }, 2000);
   } catch (error) {
     console.error(error);
   }
@@ -223,7 +225,7 @@ const startedStreaming = async (filter) => {
       return;
     }
 
-    if (t.isStreaming && t.isTranscoding) {
+    if (t.isTranscoding) {
       t.transcodingConfig = streamController.restartTranscoding(t.transcodingConfig, 
         `${process.env.RTMP_PROTOCOL}://${process.env.server_host}:${process.env.RTMP_PORT}/${t.channelName}/${t.streamKey}`, 
         `${process.env.mediaroot}/${t.channelName}/${t._id}`);

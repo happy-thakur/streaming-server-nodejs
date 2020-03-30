@@ -210,8 +210,8 @@ export class StreamStreamMoreComponent implements OnInit {
             // this.sources[0].src = 'http://94.23.26.113:3011/live4/5e7ae8e2899a8826169dc7a4/trans/index.m3u8';
             this.streamUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}`;
             this.transcodedUrl = `${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}`;
-            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}" type=""> </iframe>`
-            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${environment.SERVER_URL}/player?url=${environment.SERVER_URL}/${this.streamData.channelName}/${this.streamData._id}/trans/index.m3u8&getURL=${environment.SERVER_URL}/api/open/stream/${this.streamData._id}/get-basic-info&timeInterval=300&streamId=${this.streamData._id}" type=""> </iframe>`
+            this.hlsIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${this.streamUrl}" type=""> </iframe>`
+            this.transIframe = `<iframe frameborder="0" style="width:640px; height:360px;" allowfullscreen  src="${this.transcodedUrl}" type=""> </iframe>`
           }
         }, err => {
           console.error(err);
@@ -395,5 +395,9 @@ export class StreamStreamMoreComponent implements OnInit {
 
   selectChanges($event) {
     this.updateStreamData({logoAlign: $event});
+  }
+
+  showLogo($event) {
+    this.updateStreamData({showLogo: $event});
   }
 }

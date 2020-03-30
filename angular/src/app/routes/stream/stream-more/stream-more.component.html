@@ -183,9 +183,8 @@
                 <h2>Upload Logo</h2>
                 <div style="margin: 30px 0px;" nz-row [nzGutter]="24">
                     <div nz-col class="gutter-row" nzSpan="12">
-                        <p>
-                            <strong>Alignment</strong>
-                        </p>
+                        <strong style="margin-right: 20px;">Show Logo</strong>
+                        <nz-switch (ngModelChange)="showLogo($event)" [(ngModel)]="streamData.showLogo"></nz-switch>
                     </div>
                     <div nz-col class="gutter-row" nzSpan="12">
                         <nz-select (ngModelChange)="selectChanges($event)" style="width: 100%;" nzShowSearch nzAllowClear nzPlaceHolder="Align logo" [(ngModel)]="streamData.logoAlign">

@@ -88,6 +88,9 @@ var StreamKeySchema = new Schema({
   thumbnail: {
     type: String
   },
+  showLogo: {
+    type: Boolean
+  },
   logo: {
     type: String
   },
