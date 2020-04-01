@@ -48,6 +48,7 @@ class NodeRelayServer {
   }
 
   onStatic() {
+
     if (!this.config.relay.tasks) {
       return;
     }
@@ -56,7 +57,6 @@ class NodeRelayServer {
       if (this.staticSessions.has(i)) {
         continue;
       }
-
       let conf = this.config.relay.tasks[i];
       let isStatic = conf.mode === 'static';
       if (isStatic) {

@@ -85,13 +85,19 @@ const config = {
         rtmp:true,
         rtmpApp:'live',
         hls: true,
-        hlsFlags: '[hls_time=4:hls_list_size=10:hls_flags=delete_segments]'
+        hlsFlags: '[hls_time=4:hls_list_size=10]'
       }
     ]
   },
   relay: {
     ffmpeg: FFMPEG_PATH,
     tasks: [
+      {
+        app: 'live78',
+        mode: 'static',
+        edge: 'https://www.dropbox.com/s/df2d2gf1dvnr5uj/Sample_1280x720_mp4.mp4',
+        name: '3e40ca50-21cf-46e0-8640-bdc34458a919'
+      },
       {
         app: 'live',
         mode: 'push',
@@ -136,7 +142,7 @@ appNames.forEach((ele) => {
     rtmp:true,
     rtmpApp: ele,
     hls: true,
-    hlsFlags: '[hls_time=4:hls_list_size=10:hls_flags=delete_segments]'
+    hlsFlags: '[hls_time=4:hls_list_size=10]'
   });
 })
 
