@@ -89,7 +89,6 @@
             parentId: "#player",
             plugins: [LevelSelector, MarqueeOverlay],
             preload: 'metadata',
-            poster: '<%= serverUrl %>/images/stream/<%= streamId %>/thumbnail.png',
             marqueePluginConfig: {
                 duration: 15000,
                 direction: 'left',
@@ -112,6 +111,9 @@
         if ("<%= streamData && streamData.showLogo %>" == 'true') {
             calpprSettings.watermark = "<%= serverUrl %>/images/stream/<%= streamId %>/logo.png";
             calpprSettings.position = "<%= (streamData && streamData.logoAlign) || 'top-right' %>";
+        }
+        if ("<%= streamData && streamData.showThumbnail %>" == 'true') {
+            calpprSettings.poster = '<%= serverUrl %>/images/stream/<%= streamId %>/thumbnail.png';
         }
         var player = new Clappr.Player(calpprSettings);
 

@@ -397,7 +397,9 @@ export class StreamStreamMoreComponent implements OnInit {
     this.updateStreamData({logoAlign: $event});
   }
 
-  showLogo($event) {
-    this.updateStreamData({showLogo: $event});
+  updateFieldChange($event, keyName) {
+    const temp: any = {};
+    temp[keyName] = $event
+    this.updateStreamData(temp);
   }
 }
