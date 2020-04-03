@@ -5,4 +5,4 @@ cp frontend/nginx.conf /etc/nginx/nginx.conf
 node frontend/change-env.js
 
 # move static files
-mv -Rf frontend/* /usr/share/nginx/html
+mv -f frontend/* /usr/share/nginx/html

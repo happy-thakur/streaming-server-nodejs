@@ -1,7 +1,7 @@
 module.exports = {
     apps: [{
         name: "backend",
-        script: "./streaming/app.js",
+        script: "./app.js",
         instances: process.env.PM2_Instances || 2,
         exec_mode: "cluster",
         watch: false,

@@ -3,8 +3,6 @@
 server_host=$1;
 SERVER_PORT=$2 || 3011;
 RTMP_PORT=$3 || 1931;
-RTMP_PROTOCOL='rtmp';
-RECORDING_PATH=$RECORDING_PATH || '/recording';
 TOTAL_NO_OF_LIVES=$4 || 10;
 
 initUser=$5 || 'admin';
@@ -12,7 +10,9 @@ initPassowrd=$6 || 'nimda@321';
 SSL_PORT=$7 || 8441;
 DB_URL=$8;
 mediaroot=$9 || '/media';
+RECORDING_PATH=$10 || '/recording';
 
+RTMP_PROTOCOL='rtmp';
 NODE_ENV_STREAM='production';
 FFMPEG_PATH='/usr/bin/ffmpeg';
 
@@ -30,7 +30,7 @@ DB_URL=$DB_URL
 mediaroot=$mediaroot
 NODE_ENV_STREAM=$NODE_ENV_STREAM
 FFMPEG_PATH=$FFMPEG_PATH
-" > ./backend/backend-environment.env
+" > ./backend/.env
 
 cp ./backend/.env ./backend/streaming/.env
 

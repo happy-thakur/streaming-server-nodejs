@@ -3,14 +3,15 @@
 RTMP_PORT=1931;
 # cant change SERVER_PORT
 SERVER_PORT=3011;
+RTMP_PORT=1931;
 SERVER_URL='159.65.145.180';
-RECORDING_PATH='/recordings';
 TOTAL_NO_OF_LIVES=10;
 initUser=admin;
 initPassowrd='nimda@321';
 SSL_PORT=8441;
 DB_URL='mongodb://94.23.26.113:27017/streaming-1';
 mediaroot='/media';
+RECORDING_PATH='/recordings';
 
 # creating required folders.
 mkdir -p $RECORDING_PATH;
@@ -51,13 +52,9 @@ else
 fi
 
 # making env files.
-./make-env.sh
+./make-env.sh $SERVER_URL $SERVER_PORT $RTMP_PORT $TOTAL_NO_OF_LIVES $initUser $initPassowrd $SSL_PORT $DB_URL $mediaroot $RECORDING_PATH
 
-./frontend-deploy
+./frontend-deploy.sh
 
-./backend-deploy
+./backend-deploy.sh
 
-
-(docker-compose stop || true) && (docker-compose rm -f || true)
-docker-compose up -d
-echo "Done deploying backend"
