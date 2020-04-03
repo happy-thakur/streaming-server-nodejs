@@ -30,11 +30,10 @@ DB_URL=$DB_URL
 mediaroot=$mediaroot
 NODE_ENV_STREAM=$NODE_ENV_STREAM
 FFMPEG_PATH=$FFMPEG_PATH
-" > backend-environment.env
+" > ./backend/backend-environment.env
 
+cp ./backend/.env ./backend/streaming/.env
 
-echo "
-SERVER_URL=http://${server_host}:${SERVER_PORT}
-WS_URL=http://${server_host}:${SERVER_PORT}
-STREAM_URL=http://${server_host}:${RTMP_PORT}
-" > frontend-environment.env
+export SERVER_URL=http://${server_host}:${SERVER_PORT};
+export WS_URL=http://${server_host}:${SERVER_PORT};
+export STREAM_URL=http://${server_host}:${RTMP_PORT};

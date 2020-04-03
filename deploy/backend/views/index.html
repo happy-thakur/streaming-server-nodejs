@@ -1,0 +1,146 @@
+<head>
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.js"></script>
+    <!-- jQuery marquee library -->
+    <script type='text/javascript' src='https://cdn.jsdelivr.net/jquery.marquee/1.4.0/jquery.marquee.min.js'></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
+    <script type="text/javascript"
+        src="https://cdn.jsdelivr.net/gh/clappr/clappr-level-selector-plugin@latest/dist/level-selector.min.js"></script>
+    <style>
+        #player>div {
+            height: 100% !important;
+            width: 100% !important;
+        }
+
+        .marquee {
+            width: 100% !important;
+            overflow: hidden !important;
+            font-size: 40px !important;
+            background: #ccc;
+            display: block !important;
+            z-index: 9999 !important;
+            position: absolute;
+            bottom: 0px;
+        }
+
+        video {
+            object-fit: fill;
+        }
+    </style>
+</head>
+
+<body style="margin: 0px;">
+    <div id="player"></div>
+    <script>
+        const defBackgroundColor = '#ccc';
+        const defFontColor = 'black';
+
+        var marqueObj;
+
+        // default object for marquee
+        var defaults = {
+            duration: 15000,
+            direction: 'left',
+            textContent: 'Lorem Ipsum Dolar Sit Amet. Lorem Ipsum Dolar Sit Amet. Lorem Ipsum Dolar Sit Amet.'
+        }
+
+        // marquee logic started
+        var MarqueeOverlay = Clappr.UIContainerPlugin.extend({
+            name: 'marquee_overlay',
+            initialize: function () {
+                this.render();
+            },
+            bindEvents: function () {
+                this.listenTo(this.container, Clappr.Events.CONTAINER_FULLSCREEN, this.show);
+            },
+            hide: function () {
+                this.$el.hide();
+            },
+            show: function () {
+                this.$el.show();
+            },
+            render: function () {
+                marqueObj = this;
+                defaults.textContent = this.options.marqueePluginConfig.textContent != null ? this.options.marqueePluginConfig.textContent : "Lorem Ipsum Dolar Sit Amet. Lorem Ipsum Dolar Sit Amet. Lorem Ipsum Dolar Sit Amet.";
+                defaults.direction = this.options.marqueePluginConfig.direction != null ? this.options.marqueePluginConfig.direction : "left";
+                defaults.duration = this.options.marqueePluginConfig.duration != null ? this.options.marqueePluginConfig.duration : 15000;
+                setTimeout(function () {
+                    $('.marquee').marquee({
+                        //speed in milliseconds of the marquee
+                        duration: defaults.duration,
+                        //gap in pixels between the tickers
+                        gap: 50,
+                        //time in milliseconds before the marquee will start animating
+                        delayBeforeStart: 0,
+                        //'left' or 'right'
+                        direction: defaults.direction,
+                        //true or false - should the marquee be duplicated to show an effect of continues flow
+                        duplicated: false
+                    });
+                }, 100);
+                this.$el.html('<div class="clpr-emre marquee">' + "<%= (streamData && streamData.marqueText) || '' %>" + '</div>');
+                this.container.$el.append(this.$el);
+                this.show();
+                return this;
+            }
+        });
+
+        // creating object to be passed in clapper settings
+        var calpprSettings = {
+            source: "<%= url %>",
+            parentId: "#player",
+            plugins: [LevelSelector, MarqueeOverlay],
+            preload: 'metadata',
+            marqueePluginConfig: {
+                duration: 15000,
+                direction: 'left',
+                textContent: "<%= (streamData && streamData.marqueText) || '' %>"
+            },
+            levelSelectorConfig: {
+                title: 'Quality',
+                labels: {
+                    2: 'High', // 500kbps
+                    1: 'Med', // 240kbps
+                    0: 'Low', // 120kbps
+                },
+                labelCallback: function (playbackLevel, customLabel) {
+                    console.log(playbackLevel);
+                    return playbackLevel.level.height + 'p'; // High 720p
+                }
+            }
+        }
+
+        if ("<%= streamData && streamData.showLogo %>" == 'true') {
+            calpprSettings.watermark = "<%= serverUrl %>/images/stream/<%= streamId %>/logo.png";
+            calpprSettings.position = "<%= (streamData && streamData.logoAlign) || 'top-right' %>";
+        }
+        if ("<%= streamData && streamData.showThumbnail %>" == 'true') {
+            calpprSettings.poster = '<%= serverUrl %>/images/stream/<%= streamId %>/thumbnail.png';
+        }
+        var player = new Clappr.Player(calpprSettings);
+
+        function getBasicInfo() {
+
+            $.get("<%= getURL %>", function (data) {
+                marqueObj.hide();
+                if (data && data.success && data.data && data.data.marqueText) {
+                    marqueObj.show();
+                    $(".js-marquee").html(data.data.marqueText || '');
+                    $(".marquee").css({
+                        background: data.data.background || defBackgroundColor,
+                        color: data.data.color || defFontColor
+                    })
+                } else {
+                    $(".marquee").css({
+                        background: defBackgroundColor,
+                        color: defFontColor
+                    });
+                }
+            });
+        }
+        getBasicInfo();
+        setInterval(() => {
+            getBasicInfo();
+        }, ("<%= timeInterval || 300 %>") * 1000)
+    </script>
+</body>

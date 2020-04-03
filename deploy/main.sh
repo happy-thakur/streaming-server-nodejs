@@ -1,6 +1,7 @@
 
 # You can edit these varilables as you like.
 RTMP_PORT=1931;
+# cant change SERVER_PORT
 SERVER_PORT=3011;
 SERVER_URL='159.65.145.180';
 RECORDING_PATH='/recordings';
@@ -15,24 +16,45 @@ mediaroot='/media';
 mkdir -p $RECORDING_PATH;
 mkdir -p $mediaroot;
 
-# check if the docker is installed.
-if [ -x "$(command -v docker)" ]; then
-    echo "Docker is already installed, so we can run now :)";
+# check if the curl is installed.
+if [ -x "$(command -v curl)" ]; then
+    echo "curl is already installed, so we can run now :)";
 else
-    echo "Installing docker now."
-    apt-install docker.io
+    echo "Installing curl-compose now."
+    apt-install curl
 fi
 
-# check if the docker-compose is installed.
-if [ -x "$(command -v docker)" ]; then
-    echo "Docker Compose is already installed, so we can run now :)";
+# check if the node is installed.
+if [ -x "$(command -v node)" ]; then
+    echo "node is already installed, so we can run now :)";
 else
-    echo "Installing docker-compose now."
-    apt-install docker-compose
+    echo "Installing nodejs now."
+    curl -sL https://deb.nodesource.com/setup_10.x -o nodesource_setup.sh
+    sudo bash nodesource_setup.sh
+    sudo apt-get install nodejs
+fi
+
+# check if the ffmpeg is installed.
+if [ -x "$(command -v docker)" ]; then
+    echo "ffmpeg is already installed, so we can run now :)";
+else
+    echo "Installing ffmpeg now."
+    apt-install ffmpeg
+fi
+
+# check if the nginx is installed.
+if [ -x "$(command -v docker)" ]; then
+    echo "nginx is already installed, so we can run now :)";
+else
+    echo "Installing nginx now."
+    apt-install nginx
 fi
 
 # making env files.
 ./make-env.sh
+
+
+
 
 (docker-compose stop || true) && (docker-compose rm -f || true)
 docker-compose up -d
