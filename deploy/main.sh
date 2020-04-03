@@ -22,7 +22,7 @@ if [ -x "$(command -v curl)" ]; then
     echo "curl is already installed, so we can run now :)";
 else
     echo "Installing curl-compose now."
-    apt-install curl
+    sudo apt install -yqq curl
 fi
 
 # check if the node is installed.
@@ -32,23 +32,23 @@ else
     echo "Installing nodejs now."
     curl -sL https://deb.nodesource.com/setup_10.x -o nodesource_setup.sh
     sudo bash nodesource_setup.sh
-    sudo apt-get install nodejs
+    sudo apt-get install -yqq nodejs
 fi
 
 # check if the ffmpeg is installed.
-if [ -x "$(command -v docker)" ]; then
+if [ -x "$(command -v ffmpeg)" ]; then
     echo "ffmpeg is already installed, so we can run now :)";
 else
     echo "Installing ffmpeg now."
-    apt-install ffmpeg
+    sudo apt install -yqq ffmpeg
 fi
 
 # check if the nginx is installed.
-if [ -x "$(command -v docker)" ]; then
+if [ -x "$(command -v nginx)" ]; then
     echo "nginx is already installed, so we can run now :)";
 else
     echo "Installing nginx now."
-    apt-install nginx
+    sudo apt install -yqq nginx
 fi
 
 # making env files.
