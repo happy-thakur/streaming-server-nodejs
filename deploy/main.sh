@@ -53,7 +53,9 @@ fi
 # making env files.
 ./make-env.sh
 
+./frontend-deploy
 
+./backend-deploy
 
 
 (docker-compose stop || true) && (docker-compose rm -f || true)
