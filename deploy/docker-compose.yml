@@ -1,0 +1,31 @@
+version: "3"
+
+services:
+  # Our main backend
+  backend:
+    container_name: backend
+    image: rtmpstreaming:main-backend
+    volumes:
+      - /var/log:/var/log
+      - /media:/media
+      - /recordings:/recordings
+    networks:
+      - test-net
+    env_file:
+      - backend-environment.env
+
+  # Frontend
+  fontend:
+    container_name: frontend
+    image: rtmpstreaming:main-frontend
+    volumes:
+      - /var/log:/var/log
+    networks:
+      - test-net
+    env_file:
+      - frontend-environment.env
+
+networks:
+  test-net:
+    external:
+      name: test-net

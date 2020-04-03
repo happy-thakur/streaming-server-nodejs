@@ -1,0 +1,40 @@
+
+
+server_host=$1;
+SERVER_PORT=$2 || 3011;
+RTMP_PORT=$3 || 1931;
+RTMP_PROTOCOL='rtmp';
+RECORDING_PATH=$RECORDING_PATH || '/recording';
+TOTAL_NO_OF_LIVES=$4 || 10;
+
+initUser=$5 || 'admin';
+initPassowrd=$6 || 'nimda@321';
+SSL_PORT=$7 || 8441;
+DB_URL=$8;
+mediaroot=$9 || '/media';
+
+NODE_ENV_STREAM='production';
+FFMPEG_PATH='/usr/bin/ffmpeg';
+
+echo "
+server_host=$server_host
+server_url=http://${server_host}:${SERVER_PORT}
+RTMP_PORT=$RTMP_PORT
+RTMP_PROTOCOL=$RTMP_PROTOCOL
+RECORDING_PATH=$RECORDING_PATH
+TOTAL_NO_OF_LIVES=$TOTAL_NO_OF_LIVES
+initUser=$initUser
+initPassowrd=$initPassowrd
+SSL_PORT=$SSL_PORT
+DB_URL=$DB_URL
+mediaroot=$mediaroot
+NODE_ENV_STREAM=$NODE_ENV_STREAM
+FFMPEG_PATH=$FFMPEG_PATH
+" > backend-environment.env
+
+
+echo "
+SERVER_URL=http://${server_host}:${SERVER_PORT}
+WS_URL=http://${server_host}:${SERVER_PORT}
+STREAM_URL=http://${server_host}:${RTMP_PORT}
+" > frontend-environment.env

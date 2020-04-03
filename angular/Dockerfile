@@ -22,9 +22,13 @@ RUN npm run build
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY change-env.sh /usr/share/nginx/html
+RUN chmod +x /usr/share/nginx/html/change-env.sh
 
 WORKDIR /usr/share/nginx/html
 
 COPY --from=builder /ng-app/dist/streaming .
+
+CMD chmod +x /usr/share/nginx/html/change-env.sh && /usr/share/nginx/html/change-env.sh
 
 EXPOSE 80
