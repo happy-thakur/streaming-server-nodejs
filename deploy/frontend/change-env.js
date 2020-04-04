@@ -42,18 +42,27 @@ readDir(path.join(__dirname, "./"))
                 "{{POST_BUILD_ENTERS_HASH_HERE}}",
                 mainHash
             );
-            replacedFile = mainFileData.replace(
+            console.log(`BEFORE - index of SERVER_URL - ${replacedFile.indexOf("{{env-var-SERVER_URL}}")}`);
+            console.log(`BEFORE - index of WS_URL - ${replacedFile.indexOf("{{env-var-WS_URL}}")}`);
+            console.log(`BEFORE - index of STREAM_URL - ${replacedFile.indexOf("{{env-var-STREAM_URL}}")}`);
+            replacedFile = replacedFile.replace(
                 "{{env-var-SERVER_URL}}",
                 process.env.SERVER_URL
             );
-            replacedFile = mainFileData.replace(
+            console.log(`AFTER - index of SERVER_URL - ${replacedFile.indexOf("{{env-var-SERVER_URL}}")}`);
+
+            replacedFile = replacedFile.replace(
                 "{{env-var-WS_URL}}",
                 process.env.WS_URL
             );
-            replacedFile = mainFileData.replace(
+            console.log(`AFTER - index of WS_URL - ${replacedFile.indexOf("{{env-var-WS_URL}}")}`);
+
+            replacedFile = replacedFile.replace(
                 "{{env-var-STREAM_URL}}",
                 process.env.STREAM_URL
             );
+            console.log(`AFTER - index of STREAM_URL - ${replacedFile.indexOf("{{env-var-STREAM_URL}}")}`);
+
             return writeFile(mainFilepath, replacedFile);
         });
     })
