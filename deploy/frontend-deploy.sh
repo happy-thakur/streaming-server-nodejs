@@ -5,7 +5,7 @@ RTMP_PORT=$3 || 1931;
 
 SERVER_URL=http://${server_host}:${SERVER_PORT}
 WS_URL=http://${server_host}:${SERVER_PORT}
-STREAM_URL=http://${server_host}:${RTMP_PORT}
+STREAM_URL=rtmp://${server_host}:${RTMP_PORT}
 
 # move config file to nginx conf.
 cp frontend/nginx.conf /etc/nginx/nginx.conf

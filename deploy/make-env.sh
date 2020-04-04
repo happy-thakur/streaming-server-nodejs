@@ -13,7 +13,7 @@ mediaroot=$9 || '/media';
 RECORDING_PATH=$10y || '/recording';
 
 RTMP_PROTOCOL='rtmp';
-NODE_ENV_STREAM='production';
+NODE_ENV_STREAM='prod';
 FFMPEG_PATH='/usr/bin/ffmpeg';
 
 echo "
