@@ -14,6 +14,6 @@ cp frontend/nginx.conf /etc/nginx/nginx.conf
 SERVER_URL=$SERVER_URL WS_URL=$WS_URL STREAM_URL=$STREAM_URL node frontend/change-env.js
 
 # move static files
-cp -f frontend/* /usr/share/nginx/html
+cp -rf frontend/* /usr/share/nginx/html
 
 sudo systemctl restart nginx
