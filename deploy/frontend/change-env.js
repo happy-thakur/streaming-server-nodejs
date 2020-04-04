@@ -14,20 +14,16 @@ let mainHash = "";
 let mainBundleFile = "";
 // RegExp to find main.bundle.js, even if it doesn't include a hash in it's name (dev build)
 let mainBundleRegexp = /^main.*.js$/;
-const backendServer = process.env.BACKEND_SERVER_URL;
 // read the dist folder files and find the one we're looking for
 readDir(path.join(__dirname, "./"))
     .then(files => {
-        console.log(`Backend url used is - ${backendServer}`);
         mainBundleFile = files.find(f => mainBundleRegexp.test(f));
         console.log(mainBundleFile);
         if (mainBundleFile) {
             mainHash = mainBundleFile;
         }
-        console.log(`Writing version and hash to ${versionFilePath}`);
         // write current version and hash into the version.json file
         const src = `{"version": "${appVersion}", "hash": "${mainHash}"}`;
-        console.log(src);
         return null;
     })
     .then(() => {
@@ -39,6 +35,9 @@ readDir(path.join(__dirname, "./"))
         // replace hash placeholder in our main.js file so the code knows it's current hash
         const mainFilepath = path.join(__dirname, "./", mainBundleFile);
         return readFile(mainFilepath, "utf8").then(mainFileData => {
+            console.log(`SERVER_URL - ${process.env.SERVER_URL}`);
+            console.log(`WS_URL - ${process.env.WS_URL}`);
+            console.log(`STREAM_URL - ${process.env.STREAM_URL}`);
             let replacedFile = mainFileData.replace(
                 "{{POST_BUILD_ENTERS_HASH_HERE}}",
                 mainHash

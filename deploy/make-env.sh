@@ -10,7 +10,7 @@ initPassowrd=$6 || 'nimda@321';
 SSL_PORT=$7 || 8441;
 DB_URL=$8;
 mediaroot=$9 || '/media';
-RECORDING_PATH=$10 || '/recording';
+RECORDING_PATH=$10y || '/recording';
 
 RTMP_PROTOCOL='rtmp';
 NODE_ENV_STREAM='production';
@@ -37,3 +37,12 @@ cp ./backend/.env ./backend/streaming/.env
 export SERVER_URL=http://${server_host}:${SERVER_PORT};
 export WS_URL=http://${server_host}:${SERVER_PORT};
 export STREAM_URL=http://${server_host}:${RTMP_PORT};
+
+echo "
+SERVER_URL=http://${server_host}:${SERVER_PORT}
+WS_URL=http://${server_host}:${SERVER_PORT}
+STREAM_URL=http://${server_host}:${RTMP_PORT}
+" > frontend/frontend-environment.sh
+
+sudo chmod +x frontend/frontend-environment.sh;
+source ./frontend/frontend-environment.sh

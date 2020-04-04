@@ -54,7 +54,7 @@ fi
 # making env files.
 ./make-env.sh $SERVER_URL $SERVER_PORT $RTMP_PORT $TOTAL_NO_OF_LIVES $initUser $initPassowrd $SSL_PORT $DB_URL $mediaroot $RECORDING_PATH
 
-./frontend-deploy.sh
+./frontend-deploy.sh $SERVER_URL $SERVER_PORT $RTMP_PORT
 
 ./backend-deploy.sh
 
