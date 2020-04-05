@@ -26,6 +26,7 @@ TOTAL_NO_OF_LIVES=$TOTAL_NO_OF_LIVES
 initUser=$initUser
 initPassowrd=$initPassowrd
 SSL_PORT=$SSL_PORT
+PORT=$SERVER_PORT
 DB_URL=$DB_URL
 mediaroot=$mediaroot
 NODE_ENV_STREAM=$NODE_ENV_STREAM
