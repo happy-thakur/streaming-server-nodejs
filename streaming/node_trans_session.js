@@ -66,17 +66,14 @@ class NodeTransSession extends EventEmitter {
     argv = argv.filter((n) => { return n }); //Go empty
     this.ffmpeg_exec = spawn(this.conf.ffmpeg, argv);
     this.ffmpeg_exec.on('error', (e) => {
-      console.log(e);
       Logger.ffdebug(e);
     });
 
     this.ffmpeg_exec.stdout.on('data', (data) => {
-      console.log(`FF output:${data}`);
       Logger.ffdebug(`FF output:${data}`);
     });
 
     this.ffmpeg_exec.stderr.on('data', (data) => {
-      console.log(`FF output:${data}`);
       Logger.ffdebug(`FF output:${data}`);
     });
 
