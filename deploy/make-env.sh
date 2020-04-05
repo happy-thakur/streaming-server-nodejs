@@ -10,7 +10,7 @@ initPassowrd=$6 || 'nimda@321';
 SSL_PORT=$7 || 8441;
 DB_URL=$8;
 mediaroot=$9 || '/media';
-RECORDING_PATH=$10y || '/recording';
+RECORDING_PATH=${10} || '/recording';
 
 RTMP_PROTOCOL='rtmp';
 NODE_ENV_STREAM='prod';
