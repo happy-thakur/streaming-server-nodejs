@@ -39,7 +39,7 @@ for (let i=0; i<process.env.TOTAL_NO_OF_LIVES; i++) {
 }
 
 const config = {
-  logType: 3,
+  logType: process.env.logType || 0,
   rtmp: {
     port: process.env.RTMP_PORT,
     chunk_size: 60000,

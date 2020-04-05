@@ -15,6 +15,7 @@ RECORDING_PATH=$10y || '/recording';
 RTMP_PROTOCOL='rtmp';
 NODE_ENV_STREAM='prod';
 FFMPEG_PATH='/snap/bin/ffmpeg';
+logType=0
 
 echo "
 server_host=$server_host
