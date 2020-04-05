@@ -40,7 +40,7 @@ if [ -x "$(command -v ffmpeg)" ]; then
     echo "ffmpeg is already installed, so we can run now :)";
 else
     echo "Installing ffmpeg now."
-    sudo apt install -yqq ffmpeg
+    sudo snap install ffmpeg
 fi
 
 # check if the nginx is installed.
