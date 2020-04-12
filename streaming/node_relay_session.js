@@ -30,7 +30,7 @@ class NodeRelaySession extends EventEmitter {
       argv.unshift('-re');
     }
 
-    if (this.conf.inPath.startsWith('rtsp://') && this.conf.rtsp_transport) {
+    if (typeof(this.conf.inPath) === 'string' && this.conf.inPath.startsWith('rtsp://') && this.conf.rtsp_transport) {
       if (RTSP_TRANSPORT.indexOf(this.conf.rtsp_transport) > -1) {
         argv.unshift(this.conf.rtsp_transport);
         argv.unshift('-rtsp_transport');
@@ -38,6 +38,7 @@ class NodeRelaySession extends EventEmitter {
     }
 
     Logger.ffdebug(argv.toString());
+    console.log(argv);
     this.ffmpeg_exec = spawn(this.conf.ffmpeg, argv);
     this.ffmpeg_exec.on('error', (e) => {
       Logger.ffdebug(e);

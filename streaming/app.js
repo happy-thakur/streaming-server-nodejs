@@ -211,6 +211,19 @@ const doneStreamingFunction = async (filter) => {
         }
         await streamKey.findByIdAndUpdate(t._id, { isStreaming: false });
     }
+
+    
+    if (t.pullStarted) {
+      await rp.post(`${process.env.server_url}/api/relay/pull-all-relay`, {
+        headers: {},
+        json: true,
+        body: {
+          url: t.pullUrl,
+          app: t.channelName,
+          name: t.streamKey
+        }
+      })
+    }
   } catch (error) {
     console.error(error);
   }

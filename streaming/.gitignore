@@ -39,3 +39,6 @@ ffmpeg-static/doc
 ffmpeg-static/presents
 recording
 media
+
+tmp
+output
